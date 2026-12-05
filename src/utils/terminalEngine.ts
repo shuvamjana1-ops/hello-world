@@ -53,9 +53,17 @@ export interface TerminalAction {
     | 'navigate'
     | 'theme'
     | 'explode'
-    | 'lite'
     | 'resume'
-    | 'open_project';
+    | 'open_project'
+    | 'chat'
+    | 'overdrive'
+    | 'warp'
+    | 'xray'
+    | 'morph'
+    | 'lab'
+    | 'tour'
+    | 'gravity'
+    | 'id_card';
   payload?: string;
 }
 
@@ -89,11 +97,19 @@ export function executeTerminalCommand(rawInput: string): TerminalExecutionResul
           '  skills             List core languages, frameworks & IoT hardware',
           '  projects           List all 7 real GitHub repositories',
           '  open <name>        Open a project modal (e.g. open sentinel, open astra)',
+          '  lab                Open interactive ASTRA-X Rover & SENTINEL 1.0 Tech Lab',
+          '  id                 Open Holographic 3D Developer ID Pass',
+          '  warp               Toggle 3D Hyperdrive Warp Speed tunnel',
+          '  xray               Toggle Holographic X-Ray wireframe 3D mode',
+          '  morph [form]       Cycle or set 3D core: crystal | knot | helix',
+          '  gravity            Toggle Zero-Gravity 3D time-freeze / vortex field',
+          '  tour               Start or stop Cinematic 3D Autopilot Tour',
+          '  chat               Launch multi-turn Gemini Portfolio Assistant',
+          '  overdrive          Trigger 3D Crystal overdrive shockwave pulse',
           '  contact            Show Email, WhatsApp, GitHub, LinkedIn & Instagram',
           '  motto              Show guiding philosophy',
           '  theme <preset>     Switch 3D palette: cyan | amber | emerald | aurora',
           '  explode            Toggle 3D Hero Crystal exploded architectural view',
-          '  lite               Toggle Lite Mode (disable/enable 3D canvas)',
           '  resume             Download authentic resume text file',
           '  goto <section>     Jump to hero | about | skills | projects | experience | contact',
           '  clear              Clear terminal output',
@@ -186,6 +202,83 @@ export function executeTerminalCommand(rawInput: string): TerminalExecutionResul
       };
     }
 
+    case 'lab':
+    case 'sandbox':
+      return {
+        lines: ['Launching Live Engineering Tech Lab (ASTRA-X Rover + SENTINEL 1.0)...'],
+        action: { type: 'lab' },
+      };
+
+    case 'id':
+    case 'pass':
+      return {
+        lines: ['Rendering Holographic 3D Developer Identity Pass...'],
+        action: { type: 'id_card' },
+      };
+
+    case 'warp':
+    case 'hyperdrive':
+      return {
+        lines: ['Toggling 3D Hyperdrive Warp Speed tunnel...'],
+        action: { type: 'warp' },
+      };
+
+    case 'xray':
+    case 'wireframe':
+      return {
+        lines: ['Toggling Holographic X-Ray Blueprint vision...'],
+        action: { type: 'xray' },
+      };
+
+    case 'morph':
+    case 'form': {
+      const validForms = ['crystal', 'knot', 'helix'];
+      if (argLower && !validForms.includes(argLower)) {
+        return {
+          lines: [`Usage: morph [${validForms.join(' | ')}]`],
+          action: { type: 'none' },
+        };
+      }
+      return {
+        lines: [
+          argLower
+            ? `Morphing 3D Hero Core into ${argLower} geometry...`
+            : 'Cycling 3D Hero Core geometric form...',
+        ],
+        action: { type: 'morph', payload: argLower || undefined },
+      };
+    }
+
+    case 'gravity':
+    case 'zerog':
+      return {
+        lines: ['Toggling Zero-Gravity 3D orbital vortex field...'],
+        action: { type: 'gravity' },
+      };
+
+    case 'tour':
+    case 'autopilot':
+      return {
+        lines: ['Toggling Cinematic 3D Autopilot Tour across all 6 sections...'],
+        action: { type: 'tour' },
+      };
+
+    case 'chat':
+    case 'ai':
+      return {
+        lines: ['Launching Gemini Portfolio Assistant...'],
+        action: { type: 'chat' },
+      };
+
+    case 'overdrive':
+      return {
+        lines: [
+          'OVERDRIVE ENGAGED — Vir bhogya basundhara!',
+          'Triggering 3D Crystal harmonic pulse wave...',
+        ],
+        action: { type: 'overdrive' },
+      };
+
     case 'contact':
       return {
         lines: [
@@ -223,8 +316,8 @@ export function executeTerminalCommand(rawInput: string): TerminalExecutionResul
 
     case 'lite':
       return {
-        lines: ['Toggling Lite Mode...'],
-        action: { type: 'lite' },
+        lines: ['Dark 3D Studio Mode is permanently active.'],
+        action: { type: 'none' },
       };
 
     case 'resume':

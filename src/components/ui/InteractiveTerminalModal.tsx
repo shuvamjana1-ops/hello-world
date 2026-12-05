@@ -7,6 +7,8 @@ import {
 } from '../../utils/terminalEngine';
 import { GlassCard } from './GlassCard';
 
+import type { CrystalFormId } from '../../utils/futuristicFeatures';
+
 interface InteractiveTerminalModalProps {
   open: boolean;
   onClose: () => void;
@@ -14,8 +16,16 @@ interface InteractiveTerminalModalProps {
   onOpenProject: (projectId: string) => void;
   onSelectTheme: (preset: ThemePresetId) => void;
   onToggleExplode: () => void;
-  onToggleLiteMode: () => void;
+  onToggleWarp: () => void;
+  onToggleXray: () => void;
+  onMorphCrystal: (form?: CrystalFormId) => void;
+  onToggleZeroGravity: () => void;
+  onToggleAutoTour: () => void;
+  onOpenTechLab: () => void;
+  onOpenHoloId: () => void;
   onDownloadResume: () => void;
+  onOpenChat: () => void;
+  onOverdrive: () => void;
 }
 
 interface TerminalEntry {
@@ -36,17 +46,18 @@ const INITIAL_BANNER: TerminalEntry[] = [
 
 const QUICK_COMMANDS = [
   'whoami',
+  'lab',
+  'warp',
+  'xray',
+  'morph',
+  'id',
   'projects',
-  'skills',
-  'education',
   'theme amber',
-  'explode',
-  'contact',
 ];
 
 /**
  * Interactive Developer Terminal modal wired directly to authentic portfolio data
- * and live 3D scene controls (theme presets, exploded crystal, navigation, resume).
+ * and live 3D scene controls (theme presets, exploded crystal, warp, x-ray, lab, tour).
  */
 export const InteractiveTerminalModal: React.FC<InteractiveTerminalModalProps> = ({
   open,
@@ -55,8 +66,16 @@ export const InteractiveTerminalModal: React.FC<InteractiveTerminalModalProps> =
   onOpenProject,
   onSelectTheme,
   onToggleExplode,
-  onToggleLiteMode,
+  onToggleWarp,
+  onToggleXray,
+  onMorphCrystal,
+  onToggleZeroGravity,
+  onToggleAutoTour,
+  onOpenTechLab,
+  onOpenHoloId,
   onDownloadResume,
+  onOpenChat,
+  onOverdrive,
 }) => {
   const [entries, setEntries] = useState<TerminalEntry[]>(INITIAL_BANNER);
   const [input, setInput] = useState('');
@@ -120,9 +139,6 @@ export const InteractiveTerminalModal: React.FC<InteractiveTerminalModalProps> =
       case 'explode':
         onToggleExplode();
         break;
-      case 'lite':
-        onToggleLiteMode();
-        break;
       case 'resume':
         onDownloadResume();
         break;
@@ -137,6 +153,37 @@ export const InteractiveTerminalModal: React.FC<InteractiveTerminalModalProps> =
           onClose();
           onOpenProject(result.action.payload);
         }
+        break;
+      case 'chat':
+        onClose();
+        onOpenChat();
+        break;
+      case 'overdrive':
+        onOverdrive();
+        break;
+      case 'warp':
+        onToggleWarp();
+        break;
+      case 'xray':
+        onToggleXray();
+        break;
+      case 'morph':
+        onMorphCrystal(result.action.payload as CrystalFormId | undefined);
+        break;
+      case 'gravity':
+        onToggleZeroGravity();
+        break;
+      case 'tour':
+        onClose();
+        onToggleAutoTour();
+        break;
+      case 'lab':
+        onClose();
+        onOpenTechLab();
+        break;
+      case 'id_card':
+        onClose();
+        onOpenHoloId();
         break;
       default:
         break;

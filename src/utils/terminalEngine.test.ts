@@ -35,6 +35,13 @@ test('executeTerminalCommand dispatches theme, explode, open project, and clear 
   const clearRes = executeTerminalCommand('clear');
   assert.equal(clearRes.action.type, 'clear');
 
+  const chatRes = executeTerminalCommand('chat');
+  assert.equal(chatRes.action.type, 'chat');
+
+  const overdriveRes = executeTerminalCommand('overdrive');
+  assert.equal(overdriveRes.action.type, 'overdrive');
+  assert.ok(overdriveRes.lines[0].includes('OVERDRIVE'));
+
   const unknownRes = executeTerminalCommand('foobar');
   assert.equal(unknownRes.action.type, 'none');
   assert.ok(unknownRes.lines[0].includes('Command not found'));

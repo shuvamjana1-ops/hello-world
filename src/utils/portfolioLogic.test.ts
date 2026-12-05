@@ -3,10 +3,12 @@ import test from 'node:test';
 import { portfolioConfig } from '../config/portfolio.config';
 import {
   buildResumePlainText,
+  computeExplorerProgress,
   computeScrollSectionState,
   computeSectionParticleState,
   filterProjectsByCategory,
   filterTimelineByType,
+  findProjectsBySkill,
   getSceneBudget,
   groupSkillsByCategory,
   interpolateCameraSpline,
@@ -38,6 +40,11 @@ test('computeScrollSectionState calculates active section index and percentage',
   assert.equal(state.activeId, 'skills');
   assert.equal(state.activeIndex, 2);
   assert.equal(state.percent, 50);
+
+  const bottom = computeScrollSectionState(3100, sections, 3100, 900);
+  assert.equal(bottom.activeId, 'projects');
+  assert.equal(bottom.activeIndex, 3);
+  assert.equal(bottom.percent, 100);
 });
 
 test('groupSkillsByCategory organizes all skills into the 4 glass cards', () => {
@@ -142,3 +149,35 @@ test('computeSectionParticleState shifts color, intensity, opacity, and parallax
   assert.ok(contactFinale.parallaxY > projectsScrolling.parallaxY);
   assert.ok(projectsScrolling.parallaxY > aboutQuiet.parallaxY);
 });
+
+test('findProjectsBySkill matches real projects for hardware, mobile, and backend skills', () => {
+  const arduinoSkill = portfolioConfig.skills.find((s) => s.id === 'arduino-iot')!;
+  const arduinoMatches = findProjectsBySkill(arduinoSkill, portfolioConfig.projects);
+  assert.ok(arduinoMatches.some((p) => p.id === 'astra-x'));
+
+  const mobileSkill = portfolioConfig.skills.find((s) => s.id === 'pwa-mobile')!;
+  const mobileMatches = findProjectsBySkill(mobileSkill, portfolioConfig.projects);
+  assert.ok(mobileMatches.some((p) => p.id === 'sehat-sathi'));
+  assert.ok(mobileMatches.some((p) => p.id === 'chai-khata'));
+});
+
+test('computeExplorerProgress computes discovery milestones and architect rank cleanly', () => {
+  const initial = computeExplorerProgress(['hero', 'hero'], []);
+  assert.equal(initial.visitedCount, 1);
+  assert.equal(initial.allSectionsExplored, false);
+  assert.equal(initial.rankLabel, 'Scout');
+
+  const mid = computeExplorerProgress(['hero', 'about', 'skills'], ['explode']);
+  assert.equal(mid.visitedCount, 3);
+  assert.equal(mid.rankLabel, 'Navigator');
+
+  const complete = computeExplorerProgress(
+    ['hero', 'about', 'skills', 'projects', 'experience', 'contact'],
+    ['explode', 'chat', 'terminal']
+  );
+  assert.equal(complete.visitedCount, 6);
+  assert.equal(complete.allSectionsExplored, true);
+  assert.equal(complete.percent, 100);
+  assert.equal(complete.rankLabel, 'Core Architect');
+});
+

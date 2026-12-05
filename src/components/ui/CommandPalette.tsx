@@ -7,6 +7,7 @@ import {
   Download,
   Expand,
   FolderGit2,
+  MessageSquare,
   Palette,
   Search,
   Sparkles,
@@ -30,16 +31,25 @@ interface CommandPaletteProps {
   onOpenProject: (projectId: string) => void;
   onSelectTheme: (preset: ThemePresetId) => void;
   onToggleExplode: () => void;
-  onToggleLiteMode: () => void;
+  onToggleWarp: () => void;
+  onToggleXray: () => void;
+  onToggleZeroGravity: () => void;
+  onCycleCrystalForm: () => void;
+  onToggleAutoTour: () => void;
   onToggleSound: () => void;
   onDownloadResume: () => void;
+  onOpenTechLab: () => void;
+  onOpenHoloId: () => void;
+  onOpenAchievements: () => void;
   onOpenTerminal: () => void;
+  onOpenChat: () => void;
   onCopyEmail: () => void;
+  onOverdrive: () => void;
 }
 
 /**
  * Spotlight-style Cmd+K / Ctrl+K Command Palette with keyboard navigation
- * across all sections, real GitHub projects, 3D theme presets, and instant actions.
+ * across all sections, real GitHub projects, 3D theme presets, and futuristic tools.
  */
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
@@ -48,11 +58,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenProject,
   onSelectTheme,
   onToggleExplode,
-  onToggleLiteMode,
+  onToggleWarp,
+  onToggleXray,
+  onToggleZeroGravity,
+  onCycleCrystalForm,
+  onToggleAutoTour,
   onToggleSound,
   onDownloadResume,
+  onOpenTechLab,
+  onOpenHoloId,
+  onOpenAchievements,
   onOpenTerminal,
+  onOpenChat,
   onCopyEmail,
+  onOverdrive,
 }) => {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -86,10 +105,73 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     const actionItems: CommandPaletteEntry[] = [
       {
+        id: 'action:lab',
+        label: 'Open Live Tech Lab (ASTRA-X Rover & SENTINEL 1.0)',
+        group: 'Actions',
+        keywords: 'sandbox simulation rover arduino sentinel url threat lab',
+        shortcut: 'L',
+      },
+      {
+        id: 'action:holo-id',
+        label: 'Open Holographic 3D Developer ID Pass',
+        group: 'Actions',
+        keywords: 'id card pass badge vcard ist clock holographic',
+        shortcut: 'I',
+      },
+      {
+        id: 'action:warp',
+        label: 'Toggle Hyperdrive Warp Speed Tunnel',
+        group: 'Actions',
+        keywords: 'warp speed stars fov hyperdrive tunnel 3d',
+        shortcut: 'W',
+      },
+      {
+        id: 'action:xray',
+        label: 'Toggle Holographic X-Ray Wireframe Mode',
+        group: 'Actions',
+        keywords: 'xray wireframe blueprint hologram 3d inspect',
+        shortcut: 'X',
+      },
+      {
+        id: 'action:morph',
+        label: 'Morph 3D Hero Core Geometry (Crystal / Knot / Helix)',
+        group: 'Actions',
+        keywords: 'morph shape geometry knot helix crystal 3d',
+        shortcut: 'M',
+      },
+      {
+        id: 'action:gravity',
+        label: 'Toggle Zero-Gravity 3D Vortex Field',
+        group: 'Actions',
+        keywords: 'gravity zero-g float vortex shards 3d',
+        shortcut: 'G',
+      },
+      {
+        id: 'action:tour',
+        label: 'Start / Stop Cinematic Autopilot Tour',
+        group: 'Actions',
+        keywords: 'autopilot tour scroll cinematic auto',
+        shortcut: 'T',
+      },
+      {
+        id: 'action:achievements',
+        label: 'Open Mission Control Badges & Shortcuts',
+        group: 'Actions',
+        keywords: 'badges achievements rank shortcuts mission control',
+        shortcut: '?',
+      },
+      {
         id: 'action:resume',
         label: 'Download Resume (TXT)',
         group: 'Actions',
         keywords: 'cv resume pdf text download',
+      },
+      {
+        id: 'action:chat',
+        label: 'Open Gemini Portfolio Assistant',
+        group: 'Actions',
+        keywords: 'ai chat gemini assistant ask questions bot',
+        shortcut: 'C',
       },
       {
         id: 'action:terminal',
@@ -103,6 +185,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         label: 'Toggle 3D Hero Crystal Exploded View',
         group: 'Actions',
         keywords: '3d sphere explode assemble inspect crystal',
+        shortcut: 'E',
+      },
+      {
+        id: 'action:overdrive',
+        label: 'Trigger 3D Crystal Overdrive Pulse',
+        group: 'Actions',
+        keywords: 'pulse overdrive energy shockwave konami easter egg',
+        shortcut: 'P',
       },
       {
         id: 'action:copy-email',
@@ -111,20 +201,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         keywords: 'contact mail email clipboard',
       },
       {
-        id: 'action:lite',
-        label: 'Toggle Lite Mode (Disable/Enable 3D)',
-        group: 'Actions',
-        keywords: 'performance battery 2d 3d webgl',
-      },
-      {
         id: 'action:sound',
-        label: 'Toggle Synth Audio Chimes',
+        label: 'Toggle Ambient Cosmic Synth & Chimes',
         group: 'Actions',
-        keywords: 'audio sound mute unmute sfx',
+        keywords: 'audio sound mute unmute sfx drone',
       },
     ];
 
-    return [...projectItems, ...navItems, ...actionItems, ...themeItems];
+    return [...actionItems, ...projectItems, ...navItems, ...themeItems];
   }, []);
 
   const filtered = useMemo(
@@ -156,8 +240,35 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       onSelectTheme(value as ThemePresetId);
     } else if (kind === 'action') {
       switch (value) {
+        case 'lab':
+          onOpenTechLab();
+          break;
+        case 'holo-id':
+          onOpenHoloId();
+          break;
+        case 'warp':
+          onToggleWarp();
+          break;
+        case 'xray':
+          onToggleXray();
+          break;
+        case 'morph':
+          onCycleCrystalForm();
+          break;
+        case 'gravity':
+          onToggleZeroGravity();
+          break;
+        case 'tour':
+          onToggleAutoTour();
+          break;
+        case 'achievements':
+          onOpenAchievements();
+          break;
         case 'resume':
           onDownloadResume();
+          break;
+        case 'chat':
+          onOpenChat();
           break;
         case 'terminal':
           onOpenTerminal();
@@ -165,11 +276,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         case 'explode':
           onToggleExplode();
           break;
+        case 'overdrive':
+          onOverdrive();
+          break;
         case 'copy-email':
           onCopyEmail();
-          break;
-        case 'lite':
-          onToggleLiteMode();
           break;
         case 'sound':
           onToggleSound();
@@ -203,6 +314,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if (entry.group === 'Navigation') return <Compass className="h-4 w-4 text-violet-300" />;
     if (entry.group === 'Themes') return <Palette className="h-4 w-4 text-amber-300" />;
     if (entry.id === 'action:resume') return <Download className="h-4 w-4 text-cyan-300" />;
+    if (entry.id === 'action:chat') return <MessageSquare className="h-4 w-4 text-cyan-300" />;
     if (entry.id === 'action:terminal') return <Terminal className="h-4 w-4 text-cyan-300" />;
     if (entry.id === 'action:explode') return <Expand className="h-4 w-4 text-violet-300" />;
     if (entry.id === 'action:copy-email') return <Copy className="h-4 w-4 text-cyan-300" />;

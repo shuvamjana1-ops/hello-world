@@ -10,6 +10,8 @@
   --accent-cyan: #22d3ee;
   --accent-violet: #8b5cf6;
   --accent-blue: #3b82f6;
+  --sky-accent: #38bdf8;
+  --sky-glow-rgb: 56, 189, 248;
   --font-display: 'Sora', 'Space Grotesk', sans-serif;
   --font-heading: 'Space Grotesk', 'Sora', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -37,6 +39,7 @@ html[data-theme-preset="aurora"] {
 html {
   background-color: var(--bg-midnight);
   color-scheme: dark;
+  scrollbar-color: rgba(34, 211, 238, 0.32) #05070f;
 }
 
 body {
@@ -44,6 +47,12 @@ body {
   background-color: var(--bg-midnight);
   color: #f1f5f9;
   overflow-x: hidden;
+}
+
+/* Hide native cursor on desktop when precision reticle cursor is active */
+html[data-custom-cursor="true"],
+html[data-custom-cursor="true"] * {
+  cursor: none !important;
 }
 
 .font-display {
@@ -67,54 +76,81 @@ body {
   background-size: 72px 72px;
 }
 
-/* Premium Glassmorphism Panel:
-   - Translucent white 7% over deep midnight tint for WCAG AA readability
-   - 24px backdrop-blur on hardware GPU (disabled under software WebGL / Lite Mode)
-   - 1px gradient hairline border + soft inner luminance + subtle grain */
-.glass-panel {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(12, 18, 36, 0.72) 48%,
-    rgba(6, 10, 22, 0.84) 100%
-  );
-  border: 1px solid transparent;
-  background-clip: padding-box;
-  box-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 28px -12px rgba(34, 211, 238, 0.12);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+@layer components {
+  /* Unified Deep Midnight Dark Glassmorphism Panel */
+  .glass-panel {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      rgba(16, 24, 46, 0.8) 0%,
+      rgba(8, 12, 24, 0.88) 52%,
+      rgba(4, 7, 15, 0.94) 100%
+    );
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    box-shadow:
+      0 24px 60px -20px rgba(0, 0, 0, 0.88),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+      inset 0 0 28px -12px rgba(34, 211, 238, 0.1);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .glass-panel::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(var(--sky-glow-rgb, 34, 211, 238), 0.36),
+      rgba(255, 255, 255, 0.08) 46%,
+      rgba(139, 92, 246, 0.28)
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .glass-spotlight {
+    background-image: radial-gradient(
+      300px circle at var(--gx, 50%) var(--gy, 50%),
+      rgba(var(--sky-glow-rgb, 34, 211, 238), 0.17),
+      rgba(139, 92, 246, 0.06) 46%,
+      transparent 75%
+    );
+    opacity: var(--glow-opacity, 0);
+    transition: opacity 220ms ease;
+  }
+
+  /* Subtle procedural SVG noise overlay inside glass surfaces */
+  .glass-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  /* Precision HUD Corner Brackets (used sparingly) */
+  .hud-brackets {
+    position: relative;
+  }
+  .hud-brackets::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 100% 1.5px no-repeat,
+      linear-gradient(to bottom, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 1.5px 100% no-repeat,
+      linear-gradient(to left, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 100% 1.5px no-repeat,
+      linear-gradient(to top, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 1.5px 100% no-repeat;
+  }
 }
 
-.glass-panel::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(34, 211, 238, 0.36),
-    rgba(255, 255, 255, 0.09) 45%,
-    rgba(139, 92, 246, 0.34)
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* Subtle procedural SVG noise overlay inside glass surfaces */
-.glass-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-}
-
-/* Lighter blur on mobile & zero backdrop-blur on Software WebGL / Lite Mode */
+/* Lighter blur on mobile & zero backdrop-blur on Software WebGL */
 @media (max-width: 767px) {
   .glass-panel {
     backdrop-filter: blur(12px);
@@ -122,32 +158,14 @@ body {
   }
 }
 
-html[data-software-gl="true"] .glass-panel,
-html[data-lite-mode="true"] .glass-panel {
+html[data-software-gl="true"] .glass-panel {
   background: linear-gradient(
     135deg,
-    rgba(17, 24, 48, 0.92),
-    rgba(9, 13, 28, 0.96)
+    rgba(12, 18, 36, 0.94),
+    rgba(5, 8, 18, 0.98)
   );
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-
-/* Precision HUD Corner Brackets (used sparingly) */
-.hud-brackets {
-  position: relative;
-}
-.hud-brackets::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 100% 1.5px no-repeat,
-    linear-gradient(to bottom, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 1.5px 100% no-repeat,
-    linear-gradient(to left, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 100% 1.5px no-repeat,
-    linear-gradient(to top, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 1.5px 100% no-repeat;
 }
 
 /* Compositor-only magnetic button sheen */
@@ -167,6 +185,21 @@ html[data-lite-mode="true"] .glass-panel {
 .cta-sheen:hover .cta-sheen-beam {
   transform: translate3d(130%, 0, 0);
   opacity: 1;
+}
+
+@keyframes celestial-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.hero-liquid-shimmer {
+  background-size: 200% auto;
+  animation: celestial-shimmer 7s ease-in-out infinite;
 }
 
 /* Accessible focus rings */

@@ -4,10 +4,16 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
   ExternalLink,
+  GitCompare,
   Github,
   Layers,
+  Network,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -16,6 +22,7 @@ import {
   type ProjectVisualKind,
 } from '../../config/portfolio.config';
 import { filterProjectsByCategory } from '../../utils/portfolioLogic';
+import { compareProjects } from '../../utils/futuristicFeatures';
 import { GlassCard } from '../ui/GlassCard';
 import { MagneticButton } from '../ui/MagneticButton';
 
@@ -23,6 +30,9 @@ interface ProjectsSectionProps {
   reducedMotion: boolean;
   externalProjectId?: string | null;
   onClearExternalProject?: () => void;
+  onAskAiAboutProject?: (project: ProjectItem) => void;
+  onOpenTechLab?: (tab?: 'rover' | 'sentinel') => void;
+  onCompareOpened?: () => void;
 }
 
 const CATEGORIES = ['All', 'AI & Web', 'IoT & Hardware', 'Mobile & Civic'] as const;
@@ -168,15 +178,107 @@ const ProjectSchematicVisual: React.FC<{
   );
 };
 
+const DATAFLOW_NODES: Record<ProjectVisualKind, [string, string, string]> = {
+  sentinel: ['13-Rule URL Engine', 'TF-IDF + LogReg', 'SQLite · CF Workers'],
+  rover: ['Arduino Uno WiFi', 'FastAPI WebSocket', 'Mission Control UI'],
+  ledger: ['Hindi Voice Input', 'PWA Ledger Engine', 'Cloudflare Workers'],
+  health: ['Kotlin Android App', 'Med Schedule Sync', 'Caregiver Companion'],
+  docs: ['EN/HI Doc Parser', 'Grounded Q&A Core', 'React 19 · Vercel'],
+  campus: ['Student Channels', 'PLpgSQL Engine', 'TypeScript Client'],
+  civic: ['Canvas Compressor', 'Express REST API', 'SQLite Dispatch DB'],
+};
+
+const ProjectDataflowBlueprint: React.FC<{ project: ProjectItem }> = ({ project }) => {
+  const [n1, n2, n3] = DATAFLOW_NODES[project.visualKind];
+  return (
+    <div
+      data-testid="project-dataflow-blueprint"
+      className="relative h-44 w-full overflow-hidden rounded-xl border border-cyan-400/25 bg-[#050916] sm:h-48"
+    >
+      <svg
+        viewBox="0 0 420 180"
+        className="h-full w-full"
+        role="img"
+        aria-label={`${project.title} live dataflow architecture`}
+      >
+        <defs>
+          <linearGradient id="flow-line" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#22D3EE" />
+            <stop offset="50%" stopColor="#3B82F6" />
+            <stop offset="100%" stopColor="#8B5CF6" />
+          </linearGradient>
+        </defs>
+        <rect width="420" height="180" fill="#050916" />
+        {/* Bus lines */}
+        <line x1="115" y1="90" x2="160" y2="90" stroke="url(#flow-line)" strokeWidth="2" strokeDasharray="5 4" />
+        <line x1="260" y1="90" x2="305" y2="90" stroke="url(#flow-line)" strokeWidth="2" strokeDasharray="5 4" />
+        {/* Animated signal pulse dots */}
+        <circle r="3.5" fill="#22D3EE">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M115,90 L160,90" />
+        </circle>
+        <circle r="3.5" fill="#8B5CF6">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M260,90 L305,90" />
+        </circle>
+        {[
+          { x: 14, label: 'INGEST', text: n1, stroke: '#22D3EE' },
+          { x: 160, label: 'PROCESS', text: n2, stroke: '#3B82F6' },
+          { x: 306, label: 'DEPLOY', text: n3, stroke: '#8B5CF6' },
+        ].map((box) => (
+          <g key={box.label}>
+            <rect
+              x={box.x}
+              y="56"
+              width="100"
+              height="68"
+              rx="10"
+              fill="rgba(14,24,48,0.88)"
+              stroke={box.stroke}
+              strokeWidth="1.3"
+            />
+            <text
+              x={box.x + 50}
+              y="76"
+              textAnchor="middle"
+              fill={box.stroke}
+              fontSize="8.5"
+              fontFamily="monospace"
+            >
+              {box.label}
+            </text>
+            <text
+              x={box.x + 50}
+              y="98"
+              textAnchor="middle"
+              fill="#f1f5f9"
+              fontSize="9"
+              fontFamily="sans-serif"
+            >
+              {box.text.length > 17 ? `${box.text.slice(0, 16)}…` : box.text}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <div className="pointer-events-none absolute right-3 bottom-2 left-3 flex items-center justify-between font-mono-tabular text-[10px] text-cyan-200/90">
+        <span>LIVE SIGNAL PIPELINE</span>
+        <span>{project.techStack.slice(0, 2).join(' · ')}</span>
+      </div>
+    </div>
+  );
+};
+
 interface TiltProjectCardProps {
   project: ProjectItem;
   reducedMotion: boolean;
+  isCompared: boolean;
+  onToggleCompare: (projectId: string) => void;
   onOpen: (project: ProjectItem) => void;
 }
 
 const TiltProjectCard: React.FC<TiltProjectCardProps> = ({
   project,
   reducedMotion,
+  isCompared,
+  onToggleCompare,
   onOpen,
 }) => {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
@@ -269,15 +371,32 @@ const TiltProjectCard: React.FC<TiltProjectCardProps> = ({
 
         {/* Actions */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
-          <button
-            type="button"
-            data-testid={`open-project-${project.id}`}
-            onClick={() => onOpen(project)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-400/20 hover:text-white cursor-pointer"
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>Inspect Details</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-testid={`open-project-${project.id}`}
+              onClick={() => onOpen(project)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-400/20 hover:text-white cursor-pointer"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>Inspect Details</span>
+            </button>
+            <button
+              type="button"
+              data-testid={`compare-project-${project.id}`}
+              aria-pressed={isCompared}
+              onClick={() => onToggleCompare(project.id)}
+              title="Select to compare architecture side-by-side"
+              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                isCompared
+                  ? 'border-violet-300/70 bg-violet-500/25 text-violet-100'
+                  : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-violet-400/50 hover:text-white'
+              }`}
+            >
+              <GitCompare className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only">Compare</span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-2">
             {project.liveDemoUrl && (
@@ -316,10 +435,36 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   reducedMotion,
   externalProjectId = null,
   onClearExternalProject,
+  onAskAiAboutProject,
+  onOpenTechLab,
+  onCompareOpened,
 }) => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [modalVisualTab, setModalVisualTab] = useState<'schematic' | 'blueprint'>('schematic');
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+
+  const toggleCompareProject = (projectId: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(projectId)) {
+        return prev.filter((id) => id !== projectId);
+      }
+      if (prev.length >= 2) {
+        return [prev[1], projectId];
+      }
+      return [...prev, projectId];
+    });
+  };
+
+  const comparedPair = useMemo(() => {
+    if (compareIds.length !== 2) return null;
+    const pA = portfolioConfig.projects.find((p) => p.id === compareIds[0]);
+    const pB = portfolioConfig.projects.find((p) => p.id === compareIds[1]);
+    if (!pA || !pB) return null;
+    return compareProjects(pA, pB);
+  }, [compareIds]);
 
   useEffect(() => {
     if (!externalProjectId) return;
@@ -327,6 +472,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     if (found) {
       setActiveCategory('All');
       setSearchQuery('');
+      setModalVisualTab('schematic');
       setSelectedProject(found);
     }
     onClearExternalProject?.();
@@ -342,14 +488,40 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     });
   }, [activeCategory, searchQuery]);
 
+  const modalPool = filteredProjects.length > 0 ? filteredProjects : portfolioConfig.projects;
+
+  const stepSelectedProject = (delta: number) => {
+    if (!selectedProject || modalPool.length <= 1) return;
+    const currentIdx = modalPool.findIndex((p) => p.id === selectedProject.id);
+    const baseIdx = currentIdx >= 0 ? currentIdx : 0;
+    const nextIdx = (baseIdx + delta + modalPool.length) % modalPool.length;
+    setSelectedProject(modalPool[nextIdx]);
+  };
+
   useEffect(() => {
     if (!selectedProject) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedProject(null);
+      if (e.key === 'Escape') {
+        setSelectedProject(null);
+      } else if (e.key === 'ArrowRight') {
+        const pool = filteredProjects.length > 0 ? filteredProjects : portfolioConfig.projects;
+        if (pool.length > 1) {
+          const idx = pool.findIndex((p) => p.id === selectedProject.id);
+          const next = pool[(Math.max(0, idx) + 1) % pool.length];
+          setSelectedProject(next);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        const pool = filteredProjects.length > 0 ? filteredProjects : portfolioConfig.projects;
+        if (pool.length > 1) {
+          const idx = pool.findIndex((p) => p.id === selectedProject.id);
+          const prev = pool[(Math.max(0, idx) - 1 + pool.length) % pool.length];
+          setSelectedProject(prev);
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject]);
+  }, [selectedProject, filteredProjects]);
 
   return (
     <section
@@ -375,17 +547,30 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </motion.div>
 
           <div className="flex flex-col gap-3 sm:items-end">
-            <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                data-testid="project-search-input"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter by stack (Arduino, Python, Kotlin)..."
-                aria-label="Filter projects by keyword or tech stack"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-2 pr-3 pl-9 text-xs text-white placeholder:text-slate-400 focus:border-cyan-400/60 focus:bg-white/[0.07] focus:outline-none"
-              />
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+              <div className="relative flex-1 sm:w-64 sm:flex-none">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  data-testid="project-search-input"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by stack (Arduino, Python, Kotlin)..."
+                  aria-label="Filter projects by keyword or tech stack"
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-2 pr-3 pl-9 text-xs text-white placeholder:text-slate-400 focus:border-cyan-400/60 focus:bg-white/[0.07] focus:outline-none"
+                />
+              </div>
+              {onOpenTechLab && (
+                <button
+                  type="button"
+                  data-testid="projects-open-lab-btn"
+                  onClick={() => onOpenTechLab('rover')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/45 bg-cyan-400/12 px-3 py-2 text-xs font-medium text-cyan-100 whitespace-nowrap transition-colors hover:bg-cyan-400/22 cursor-pointer"
+                >
+                  <Cpu className="h-3.5 w-3.5 text-cyan-300" />
+                  <span>Live Tech Lab</span>
+                </button>
+              )}
             </div>
 
             <div
@@ -440,9 +625,59 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 key={project.id}
                 project={project}
                 reducedMotion={reducedMotion}
-                onOpen={setSelectedProject}
+                isCompared={compareIds.includes(project.id)}
+                onToggleCompare={toggleCompareProject}
+                onOpen={(p) => {
+                  setModalVisualTab('schematic');
+                  setSelectedProject(p);
+                }}
               />
             ))}
+          </div>
+        )}
+
+        {/* Inline Compare Selection Tray */}
+        {compareIds.length > 0 && (
+          <div
+            data-testid="project-compare-tray"
+            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-400/40 bg-[#080d1e]/92 px-4 py-3"
+          >
+            <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-xs text-slate-200">
+              <GitCompare className="h-4 w-4 text-violet-300" />
+              <span>Architecture Compare ({compareIds.length}/2):</span>
+              {compareIds.map((id) => {
+                const proj = portfolioConfig.projects.find((p) => p.id === id);
+                return (
+                  <span
+                    key={id}
+                    className="rounded-md border border-cyan-400/35 bg-cyan-400/12 px-2 py-0.5 text-[11px] text-cyan-100"
+                  >
+                    {proj?.title}
+                  </span>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="launch-compare-matrix-btn"
+                disabled={compareIds.length !== 2}
+                onClick={() => {
+                  setCompareModalOpen(true);
+                  onCompareOpened?.();
+                }}
+                className="rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#8B5CF6] px-3.5 py-1.5 text-xs font-semibold text-[#05070F] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              >
+                Compare Side-by-Side
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompareIds([])}
+                className="rounded-xl border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-xs text-slate-300 hover:text-white cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -491,27 +726,86 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     </h3>
                   </div>
 
-                  <button
-                    type="button"
-                    data-testid="close-project-modal"
-                    onClick={() => setSelectedProject(null)}
-                    aria-label="Close project details"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-slate-200 transition-colors hover:border-cyan-300/50 hover:text-white cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {modalPool.length > 1 && (
+                      <div className="mr-1 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="project-modal-prev"
+                          onClick={() => stepSelectedProject(-1)}
+                          aria-label="Previous project"
+                          title="Previous project (←)"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-slate-200 transition-colors hover:border-cyan-300/50 hover:text-white cursor-pointer"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="project-modal-next"
+                          onClick={() => stepSelectedProject(1)}
+                          aria-label="Next project"
+                          title="Next project (→)"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-slate-200 transition-colors hover:border-cyan-300/50 hover:text-white cursor-pointer"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      data-testid="close-project-modal"
+                      onClick={() => setSelectedProject(null)}
+                      aria-label="Close project details"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-slate-200 transition-colors hover:border-cyan-300/50 hover:text-white cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Wide 2-Column Landscape Details Grid (Fits 100% Without Scrolling) */}
                 <div className="grid items-stretch gap-5 lg:grid-cols-12">
-                  {/* Left Column: Visual Schematic + Tech Stack + Primary Links */}
+                  {/* Left Column: Visual Schematic / Live Dataflow Blueprint + Tech Stack + Primary Links */}
                   <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-                    <div className="space-y-4">
-                      <ProjectSchematicVisual
-                        kind={selectedProject.visualKind}
-                        title={selectedProject.title}
-                        heightClass="h-44 sm:h-48"
-                      />
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="modal-tab-schematic"
+                          onClick={() => setModalVisualTab('schematic')}
+                          className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[10px] uppercase transition-colors cursor-pointer ${
+                            modalVisualTab === 'schematic'
+                              ? 'border-cyan-400/55 bg-cyan-400/15 text-cyan-100'
+                              : 'border-white/12 bg-white/[0.03] text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Schematic
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="modal-tab-blueprint"
+                          onClick={() => setModalVisualTab('blueprint')}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono-tabular text-[10px] uppercase transition-colors cursor-pointer ${
+                            modalVisualTab === 'blueprint'
+                              ? 'border-violet-400/60 bg-violet-500/20 text-violet-100'
+                              : 'border-white/12 bg-white/[0.03] text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          <Network className="h-3 w-3" />
+                          <span>Dataflow Blueprint</span>
+                        </button>
+                      </div>
+
+                      {modalVisualTab === 'blueprint' ? (
+                        <ProjectDataflowBlueprint project={selectedProject} />
+                      ) : (
+                        <ProjectSchematicVisual
+                          kind={selectedProject.visualKind}
+                          title={selectedProject.title}
+                          heightClass="h-44 sm:h-48"
+                        />
+                      )}
 
                       <div>
                         <h4 className="font-mono-tabular text-[10px] tracking-[0.2em] text-slate-400 uppercase">
@@ -530,14 +824,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-3.5">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5">
                       {selectedProject.liveDemoUrl && (
                         <MagneticButton
                           variant="primary"
                           href={selectedProject.liveDemoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-4 py-2 text-xs"
+                          className="px-3.5 py-2 text-xs"
                         >
                           <span>Open Live Demo</span>
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -549,11 +843,27 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         href={selectedProject.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 text-xs"
+                        className="px-3.5 py-2 text-xs"
                       >
                         <Github className="h-3.5 w-3.5 text-cyan-300" />
-                        <span>View GitHub Source</span>
+                        <span>GitHub Source</span>
                       </MagneticButton>
+
+                      {onAskAiAboutProject && (
+                        <button
+                          type="button"
+                          data-testid="project-ask-ai-btn"
+                          onClick={() => {
+                            const proj = selectedProject;
+                            setSelectedProject(null);
+                            onAskAiAboutProject(proj);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/45 bg-violet-500/15 px-3.5 py-2 text-xs font-medium text-violet-100 transition-colors hover:border-violet-300/75 hover:bg-violet-500/25 cursor-pointer"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-violet-300" />
+                          <span>Ask AI About Build</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -590,6 +900,137 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </motion.div>
           </motion.div>
         )}
+          </AnimatePresence>,
+          document.body
+        )}
+
+      {/* Side-by-Side Architecture Comparator Modal */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {compareModalOpen && comparedPair && (
+              <motion.div
+                data-testid="project-compare-modal"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setCompareModalOpen(false)}
+                className="fixed inset-0 z-[94] flex items-center justify-center bg-[#05070F]/84 p-4 backdrop-blur-md sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Project Architecture Comparator"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-5xl"
+                >
+                  <GlassCard brackets className="max-h-[88vh] overflow-y-auto p-5 sm:p-6">
+                    <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+                      <div>
+                        <p className="font-mono-tabular text-[10px] tracking-[0.2em] text-violet-300 uppercase">
+                          ARCHITECTURE MATRIX · STACK SYNERGY {comparedPair.synergyScore}%
+                        </p>
+                        <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+                          {comparedPair.projectA.title} vs {comparedPair.projectB.title}
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="close-compare-modal-btn"
+                        onClick={() => setCompareModalOpen(false)}
+                        aria-label="Close comparison matrix"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-slate-200 hover:border-cyan-300/50 hover:text-white cursor-pointer"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    {/* Shared Stack Strip */}
+                    <div className="mb-4 rounded-xl border border-cyan-400/30 bg-cyan-400/8 p-3.5">
+                      <span className="font-mono-tabular text-[10px] tracking-[0.16em] text-cyan-200 uppercase">
+                        Shared Technologies ({comparedPair.sharedStack.length})
+                      </span>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {comparedPair.sharedStack.length > 0 ? (
+                          comparedPair.sharedStack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-md border border-cyan-300/40 bg-cyan-400/15 px-2.5 py-0.5 font-mono-tabular text-[11px] text-cyan-100"
+                            >
+                              {tech}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-slate-300">
+                            Distinct domain stacks — bridging complementary engineering layers.
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Two-Column Breakdown */}
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {[
+                        {
+                          proj: comparedPair.projectA,
+                          unique: comparedPair.uniqueToA,
+                        },
+                        {
+                          proj: comparedPair.projectB,
+                          unique: comparedPair.uniqueToB,
+                        },
+                      ].map(({ proj, unique }) => (
+                        <div
+                          key={proj.id}
+                          className="rounded-xl border border-white/12 bg-white/[0.03] p-4"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="font-heading text-base font-bold text-white">
+                              {proj.title}
+                            </h4>
+                            <span className="font-mono-tabular text-[10px] text-cyan-300 uppercase">
+                              {proj.liveDemoUrl ? 'Live Deployed' : 'Open Source'}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs font-medium text-violet-200">
+                            {proj.impact}
+                          </p>
+                          <div className="mt-3">
+                            <span className="font-mono-tabular text-[10px] text-slate-400 uppercase">
+                              Distinctive Stack
+                            </span>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {unique.map((t) => (
+                                <span
+                                  key={t}
+                                  className="rounded-md border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono-tabular text-[11px] text-slate-200"
+                                >
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3">
+                            {proj.highlights.map((h) => (
+                              <li
+                                key={h}
+                                className="flex items-start gap-2 text-xs text-slate-300"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                                <span>{h}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </GlassCard>
+                </motion.div>
+              </motion.div>
+            )}
           </AnimatePresence>,
           document.body
         )}

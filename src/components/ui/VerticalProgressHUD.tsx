@@ -5,19 +5,35 @@ interface VerticalProgressHUDProps {
   activeSection: string;
   activeIndex: number;
   scrollPercent: number;
-  liteMode: boolean;
+  exploredCount: number;
+  explorerRank: string;
+  skyMoodLabel?: string;
+  skyAccentColor?: string;
+  skyLocked?: boolean;
+  onCycleSky?: () => void;
+  unlockedBadgesCount?: number;
+  totalBadgesCount?: number;
+  onOpenAchievements?: () => void;
   onNavigate: (sectionId: string) => void;
 }
 
 /**
  * Side vertical progress indicator with clickable section dots and minimal HUD readouts
- * (scroll %, section index 01/06, and subtle 3D/Lite status label).
+ * (scroll %, live celestial sky phase, section index 01/06, and Mission Control badge).
  */
 export const VerticalProgressHUD: React.FC<VerticalProgressHUDProps> = ({
   activeSection,
   activeIndex,
   scrollPercent,
-  liteMode,
+  exploredCount,
+  explorerRank,
+  skyMoodLabel = 'Deep Space',
+  skyAccentColor = '#38bdf8',
+  skyLocked = false,
+  onCycleSky,
+  unlockedBadgesCount = 0,
+  totalBadgesCount = 8,
+  onOpenAchievements,
   onNavigate,
 }) => {
   const totalSections = portfolioConfig.sections.length;
@@ -30,7 +46,7 @@ export const VerticalProgressHUD: React.FC<VerticalProgressHUDProps> = ({
       aria-label="Scroll progress and section navigation"
       className="fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 lg:flex xl:right-6"
     >
-      {/* Top index readout */}
+      {/* Top index & celestial sky phase readout */}
       <div className="flex flex-col items-end font-mono-tabular text-[10px] tracking-[0.2em] text-slate-400">
         <span data-testid="hud-section-index" className="text-cyan-300">
           {activeLabel} / {totalLabel}
@@ -38,6 +54,19 @@ export const VerticalProgressHUD: React.FC<VerticalProgressHUDProps> = ({
         <span data-testid="hud-scroll-percent">
           {String(scrollPercent).padStart(3, '0')}%
         </span>
+        {onCycleSky && (
+          <button
+            type="button"
+            data-testid="hud-sky-mood-btn"
+            onClick={onCycleSky}
+            title="Cycle celestial skybox mood (S)"
+            className="mt-1 text-right text-[8.5px] tracking-[0.18em] uppercase transition-opacity hover:opacity-100 opacity-85 cursor-pointer"
+            style={{ color: skyAccentColor }}
+          >
+            {skyMoodLabel}
+            {skyLocked ? ' · LOCK' : ''}
+          </button>
+        )}
       </div>
 
       {/* Track + clickable dots */}
@@ -85,9 +114,25 @@ export const VerticalProgressHUD: React.FC<VerticalProgressHUDProps> = ({
         })}
       </div>
 
-      {/* Minimal status label */}
-      <div className="font-mono-tabular text-[9px] tracking-[0.22em] text-slate-500 uppercase">
-        {liteMode ? 'LITE · 2D' : 'SPLINE · 60FPS'}
+      {/* Clickable Mission Control & Explorer Discovery Readout */}
+      <div className="flex flex-col items-end gap-1 font-mono-tabular text-[9px] tracking-[0.2em] uppercase">
+        <button
+          type="button"
+          data-testid="open-achievements-btn"
+          onClick={onOpenAchievements}
+          title={`Open Mission Control & Shortcuts (?) — ${explorerRank}`}
+          className="rounded-md border border-white/12 bg-[#080d1c]/80 px-2 py-1 text-right text-cyan-300 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/15 hover:text-white cursor-pointer"
+        >
+          <div>
+            {unlockedBadgesCount}/{totalBadgesCount} BADGES
+          </div>
+          <div
+            data-testid="hud-explorer-progress"
+            className="text-[8px] text-slate-400"
+          >
+            {exploredCount}/{totalSections} SECTORS · ?
+          </div>
+        </button>
       </div>
     </aside>
   );

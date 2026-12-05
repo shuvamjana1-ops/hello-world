@@ -37,6 +37,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
   reducedMotion,
 }) => {
   const [activeTab, setActiveTab] = useState<string>('All');
+  const [focusedId, setFocusedId] = useState<string>(portfolioConfig.experience[0]?.id ?? '');
   const timelineRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(
@@ -122,9 +123,11 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
           <div className="space-y-7">
             {items.map((item, idx) => {
               const Icon = CATEGORY_ICON[item.category];
+              const isFocused = focusedId === item.id;
               return (
                 <motion.article
                   key={item.id}
+                  onClick={() => setFocusedId(item.id)}
                   initial={
                     reducedMotion
                       ? false
@@ -137,17 +140,30 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
                     delay: idx * 0.05,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="relative"
+                  className="relative cursor-pointer"
                 >
                   {/* Illuminated Node */}
                   <span
                     aria-hidden="true"
-                    className="absolute top-7 -left-[27px] flex h-4 w-4 items-center justify-center rounded-full border border-cyan-300 bg-[#05070F] shadow-[0_0_14px_rgba(34,211,238,0.85)] sm:-left-[39px]"
+                    className={`absolute top-7 -left-[27px] flex h-4 w-4 items-center justify-center rounded-full border bg-[#05070F] transition-all duration-300 sm:-left-[39px] ${
+                      isFocused
+                        ? 'scale-125 border-cyan-200 shadow-[0_0_20px_rgba(34,211,238,1)]'
+                        : 'border-cyan-300/70 shadow-[0_0_12px_rgba(34,211,238,0.65)]'
+                    }`}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+                    <span
+                      className={`rounded-full transition-all ${
+                        isFocused ? 'h-2 w-2 bg-cyan-200' : 'h-1.5 w-1.5 bg-cyan-300'
+                      }`}
+                    />
                   </span>
 
-                  <GlassCard hoverGlow className="p-6">
+                  <GlassCard
+                    hoverGlow
+                    className={`p-6 transition-all duration-300 ${
+                      isFocused ? 'ring-1 ring-cyan-400/45' : ''
+                    }`}
+                  >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="inline-flex items-center gap-2 font-mono-tabular text-[11px] tracking-[0.16em] text-cyan-300 uppercase">

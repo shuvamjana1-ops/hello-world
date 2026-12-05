@@ -132,6 +132,12 @@ export function computeScrollSectionState(
   const progress = Math.min(1, Math.max(0, scrollY / safeMax));
   const percent = Math.round(progress * 100);
 
+  if (maxScroll > 1 && scrollY >= maxScroll - 4) {
+    const lastIdx = sections.length - 1;
+    activeId = sections[lastIdx].id;
+    activeIndex = lastIdx;
+  }
+
   return { activeId, activeIndex, progress, percent };
 }
 
@@ -355,3 +361,83 @@ export function buildResumePlainText(config: {
   ];
   return lines.join('\n');
 }
+
+const SKILL_MATCH_ALIASES: Record<string, string[]> = {
+  'typescript-react': ['typescript', 'react'],
+  'html-css-tailwind': ['css', 'pwa', 'typescript'],
+  'pwa-mobile': ['kotlin', 'pwa', 'android'],
+  python: ['python', 'fastapi'],
+  'sql-sqlite': ['sqlite', 'plpgsql', 'sql'],
+  'node-express': ['express', 'javascript'],
+  'arduino-iot': ['arduino', 'iot'],
+  'c-programming': ['arduino', 'iot'],
+  cpp: ['arduino', 'iot'],
+  'git-github': ['cloudflare workers', 'vercel'],
+  'quiz-tech-lead': ['campussconnect', 'samajh'],
+  'martial-discipline': ['sentinel', 'astra-x'],
+};
+
+/**
+ * Finds real GitHub projects whose tech stack, title, or engineering profile align with a given skill.
+ */
+export function findProjectsBySkill(
+  skill: SkillItem,
+  projects: ProjectItem[]
+): ProjectItem[] {
+  const aliases = SKILL_MATCH_ALIASES[skill.id];
+  const tokens =
+    aliases && aliases.length > 0
+      ? aliases
+      : skill.name
+          .toLowerCase()
+          .split(/[^a-z0-9+.#]+/)
+          .filter((t) => t.length >= 2);
+
+  return projects.filter((project) => {
+    const haystack = `${project.title} ${project.category} ${project.techStack.join(' ')} ${project.description}`.toLowerCase();
+    return tokens.some((token) => haystack.includes(token));
+  });
+}
+
+export interface ExplorerProgressSummary {
+  visitedCount: number;
+  totalSections: number;
+  actionsCount: number;
+  allSectionsExplored: boolean;
+  percent: number;
+  rankLabel: string;
+}
+
+/**
+ * Computes visitor exploration progress across the 6 portfolio sections and studio actions.
+ */
+export function computeExplorerProgress(
+  visitedSectionIds: string[],
+  unlockedActions: string[],
+  totalSections = 6
+): ExplorerProgressSummary {
+  const uniqueSections = new Set(visitedSectionIds).size;
+  const visitedCount = Math.min(totalSections, uniqueSections);
+  const actionsCount = new Set(unlockedActions).size;
+  const allSectionsExplored = visitedCount >= totalSections;
+  const percent = Math.round((visitedCount / Math.max(1, totalSections)) * 100);
+
+  let rankLabel = 'Scout';
+  if (allSectionsExplored && actionsCount >= 3) {
+    rankLabel = 'Core Architect';
+  } else if (allSectionsExplored) {
+    rankLabel = 'Pathfinder';
+  } else if (visitedCount >= 3) {
+    rankLabel = 'Navigator';
+  }
+
+  return {
+    visitedCount,
+    totalSections,
+    actionsCount,
+    allSectionsExplored,
+    percent,
+    rankLabel,
+  };
+}
+
