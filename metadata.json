@@ -1,0 +1,8 @@
+{
+  "name": "SHUVAM JANA — Interactive 3D Portfolio",
+  "description": "Futuristic interactive 3D personal portfolio of Shuvam Jana, B.Tech student based in Contai, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
