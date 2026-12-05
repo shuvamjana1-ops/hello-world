@@ -441,13 +441,13 @@ export function parseVoiceCommand(transcript: string): VoiceCommandIntent {
     return { action: 'lab', label: 'Opening Engineering Tech Lab' };
   }
   if (q.includes('tour') || q.includes('autopilot')) {
-    return { action: 'tour', label: 'Toggling Cinematic Autopilot Tour' };
+    return { action: 'tour', label: 'Toggling Guided Tour' };
   }
   if (q.includes('terminal') || q.includes('console')) {
     return { action: 'terminal', label: 'Opening ShuvamOS Terminal' };
   }
   if (q.includes('chat') || q.includes('assistant') || q.includes('ai')) {
-    return { action: 'chat', label: 'Opening AI Portfolio Assistant' };
+    return { action: 'chat', label: 'Opening Portfolio Q&A' };
   }
   if (q.includes('pass') || q.includes('badge') || q.includes('identity') || q.includes('id card')) {
     return { action: 'id_card', label: 'Opening Holographic ID Pass' };

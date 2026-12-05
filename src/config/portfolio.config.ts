@@ -100,7 +100,7 @@ export const portfolioConfig = {
     name: 'SHUVAM JANA',
     role: 'B.Tech 1st Year · Full-Stack & IoT Developer',
     secondaryRole: 'Tech Lead at Medha Sandhani · Martial Artist',
-    tagline: 'Vir bhogya basundhara — building resilient software & Arduino IoT systems.',
+    tagline: 'Vir bhogya basundhara — I build web software and Arduino IoT hardware.',
     motto: 'Vir bhogya basundhara',
     location: 'Contai, India',
     email: 'shuvamjana1@gmail.com',
@@ -128,11 +128,11 @@ export const portfolioConfig = {
       },
     ],
     heroSummary:
-      'B.Tech 1st Year student at JIS University, alumnus of Contai Model Institution (Class 10 & 12, 2024–2026), Tech Lead at Medha Sandhani Quiz Organization, martial artist, and developer of Arduino, IoT, and full-stack software.',
+      '1st-year B.Tech student at JIS University and Contai Model Institution alumnus (2024–2026). I run tech for Medha Sandhani Quiz Organization, train in martial arts, and spend most evenings wiring Arduino boards or shipping full-stack apps.',
     aboutLead:
-      'I am Shuvam Jana — an alumnus of Contai Model Institution (Class 10 & Class 12, 2024–2026), currently pursuing B.Tech 1st Year at JIS University, and leading technical systems at Medha Sandhani Quiz Organization.',
+      'I’m Shuvam Jana — a Contai Model Institution alumnus (Class 10 in 2024, Class 12 in 2026), now in my 1st year of B.Tech at JIS University and serving as Tech Lead at Medha Sandhani Quiz Organization.',
     aboutBody:
-      'Guided by "Vir bhogya basundhara" and martial arts discipline, I bridge embedded Arduino/IoT engineering with clean Python, SQL, C, C++, and TypeScript software—shipping live civic, healthcare, cybersecurity, and rover telemetry tools.',
+      'Living by "Vir bhogya basundhara" and martial arts training, I like building practical tools end to end: Arduino Uno WiFi rovers, Python and SQL backends, and TypeScript apps for everyday Indian users.',
     stats: [
       { id: 'repos', label: 'Public GitHub Projects', value: 7, suffix: '' },
       { id: 'live', label: 'Live Production Apps', value: 4, suffix: '' },
@@ -449,10 +449,10 @@ export const portfolioConfig = {
       location: 'West Bengal, India',
       category: 'Education',
       description:
-        'Pursuing 1st Year B.Tech while actively shipping full-stack web platforms, Python backends, SQL databases, and embedded Arduino/IoT builds.',
+        'Studying 1st-year B.Tech while building and shipping web apps, Python backends, SQLite databases, and Arduino/IoT hardware projects.',
       achievements: [
-        'Built and deployed 4 live web applications alongside 7 open-source GitHub repositories',
-        'Combining coursework in C, C++, Python, and SQL with real hardware telemetry prototypes',
+        'Shipped 4 live web apps alongside 7 public GitHub repositories',
+        'Pairing coursework in C, C++, Python, and SQL with real hardware telemetry builds',
       ],
     },
     {
@@ -463,38 +463,38 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Work & Leadership',
       description:
-        'Leading technical systems, digital quiz workflows, scoring automation, and live event technology for Medha Sandhani Quiz Organization.',
+        'Running technical operations, digital quiz rounds, live scoring setups, and stage presentation systems for Medha Sandhani Quiz Organization.',
       achievements: [
-        'Architected digital quiz management and rapid scoring workflows for competition rounds',
-        'Coordinated technical reliability and live stage presentation tooling across events',
+        'Built digital quiz rounds and quick scoring workflows for live competitions',
+        'Managed on-stage technical reliability and display setups across events',
       ],
     },
     {
       id: 'exp-iot',
-      role: 'Arduino & IoT Systems Developer',
-      company: 'Independent Hardware & Embedded Lab',
+      role: 'Arduino & IoT Builder',
+      company: 'Personal Hardware Bench',
       years: '2024 — Present',
       location: 'Contai, India',
       category: 'Work & Leadership',
       description:
-        'Engineering Arduino-based and IoT hardware prototypes linking microcontrollers, ultrasonic/IMU sensors, and motor drivers to live browser dashboards.',
+        'Building Arduino and IoT prototypes that connect microcontrollers, ultrasonic/IMU sensors, and motor drivers to live browser dashboards.',
       achievements: [
-        'Engineered ASTRA-X rover firmware on Arduino Uno WiFi with FastAPI WebSocket telemetry',
-        'Implemented safety watchdog command framing and real-time sensor stream diagnostics',
+        'Wrote ASTRA-X rover firmware on Arduino Uno WiFi with FastAPI WebSocket telemetry',
+        'Added safety watchdog command framing and live sensor diagnostics',
       ],
     },
     {
       id: 'exp-martial',
       role: 'Martial Artist',
-      company: 'Combat & Physical Discipline',
+      company: 'Training & Physical Discipline',
       years: 'Ongoing',
       location: 'Contai, India',
       category: 'Discipline',
       description:
-        'Dedicated martial artist practicing composure, endurance, and focused execution—principles embodied by "Vir bhogya basundhara".',
+        'Regular martial arts training built around composure, stamina, and steady focus, inspired by "Vir bhogya basundhara".',
       achievements: [
-        'Maintains daily physical training discipline alongside university engineering and leadership',
-        'Applies calm problem-solving and resilience to complex hardware/software debugging',
+        'Balances daily training with B.Tech studies and quiz tech leadership',
+        'Brings patience and clear thinking to tough hardware and code debugging',
       ],
     },
     {
@@ -505,10 +505,10 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Education',
       description:
-        'Completed Higher Secondary (Class 12) at Contai Model Institution while launching foundational Python, SQL, and IoT software projects.',
+        'Completed Higher Secondary (Class 12) at Contai Model Institution while starting my first Python, SQL, and IoT software projects.',
       achievements: [
-        'Graduated Class 12 in 2026 from Contai Model Institution with strong computing focus',
-        'Started building real-world civic and hardware-integrated projects before entering university',
+        'Completed Class 12 in 2026 from Contai Model Institution',
+        'Began shipping real civic and hardware-connected projects before college',
       ],
     },
     {
@@ -519,10 +519,10 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Education',
       description:
-        'Passed Class 10 Secondary Examination from Contai Model Institution, establishing strong mathematical, scientific, and analytical foundations.',
+        'Completed Class 10 Secondary Examination at Contai Model Institution, where I first got hooked on programming, electronics, and quizzing.',
       achievements: [
         'Completed Class 10 schooling at Contai Model Institution in Contai, India',
-        'Built early curiosity in programming logic, electronics, and quiz competitions',
+        'Picked up early fundamentals in code logic, electronics, and quiz events',
       ],
     },
   ] as ExperienceItem[],

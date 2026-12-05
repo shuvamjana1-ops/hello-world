@@ -37,11 +37,11 @@ export const Footer: React.FC = () => {
     <footer className="relative z-10 border-t border-white/10 bg-[#05070F]/85 px-6 py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
         <div className="text-center sm:text-left">
-          <p className="font-display text-sm font-semibold tracking-[0.2em] text-white">
+          <p className="font-display text-sm font-semibold tracking-[0.14em] text-white">
             {profile.name}
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            {profile.motto} · {profile.location} · JIS University B.Tech
+            © 2026 Shuvam Jana · Built in {profile.location} · {profile.motto}
           </p>
         </div>
 

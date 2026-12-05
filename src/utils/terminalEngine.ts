@@ -103,8 +103,8 @@ export function executeTerminalCommand(rawInput: string): TerminalExecutionResul
           '  xray               Toggle Holographic X-Ray wireframe 3D mode',
           '  morph [form]       Cycle or set 3D core: crystal | knot | helix',
           '  gravity            Toggle Zero-Gravity 3D time-freeze / vortex field',
-          '  tour               Start or stop Cinematic 3D Autopilot Tour',
-          '  chat               Launch multi-turn Gemini Portfolio Assistant',
+          '  tour               Start or stop Guided 3D Scroll Tour',
+          '  chat               Launch Portfolio Q&A',
           '  overdrive          Trigger 3D Crystal overdrive shockwave pulse',
           '  contact            Show Email, WhatsApp, GitHub, LinkedIn & Instagram',
           '  motto              Show guiding philosophy',
@@ -259,14 +259,14 @@ export function executeTerminalCommand(rawInput: string): TerminalExecutionResul
     case 'tour':
     case 'autopilot':
       return {
-        lines: ['Toggling Cinematic 3D Autopilot Tour across all 6 sections...'],
+        lines: ['Toggling Guided 3D Tour across all 6 sections...'],
         action: { type: 'tour' },
       };
 
     case 'chat':
     case 'ai':
       return {
-        lines: ['Launching Gemini Portfolio Assistant...'],
+        lines: ['Opening Portfolio Q&A...'],
         action: { type: 'chat' },
       };
 

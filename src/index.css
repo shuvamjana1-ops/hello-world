@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   CORPORATE-FUTURISTIC GLASSMORPHISM & MIDNIGHT THEME TOKENS
-   Customize brand colors and glass opacity below.
+   PORTFOLIO THEME TOKENS & DARK OBSIDIAN GLASS SURFACES
    ============================================================================ */
 :root {
   --bg-midnight: #05070f;
@@ -12,9 +11,9 @@
   --accent-blue: #3b82f6;
   --sky-accent: #38bdf8;
   --sky-glow-rgb: 56, 189, 248;
-  --font-display: 'Sora', 'Space Grotesk', sans-serif;
-  --font-heading: 'Space Grotesk', 'Sora', sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
@@ -39,7 +38,7 @@ html[data-theme-preset="aurora"] {
 html {
   background-color: var(--bg-midnight);
   color-scheme: dark;
-  scrollbar-color: rgba(34, 211, 238, 0.32) #05070f;
+  scrollbar-color: rgba(148, 163, 184, 0.32) #05070f;
 }
 
 body {
@@ -49,7 +48,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Hide native cursor on desktop when precision reticle cursor is active */
+/* Hide native cursor on desktop when custom reticle cursor is active */
 html[data-custom-cursor="true"],
 html[data-custom-cursor="true"] * {
   cursor: none !important;
@@ -68,32 +67,31 @@ html[data-custom-cursor="true"] * {
   font-variant-numeric: tabular-nums;
 }
 
-/* Fine Architectural HUD Grid */
+/* Subtle Architectural Drafting Grid */
 .hud-grid-overlay {
   background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(139, 92, 246, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
 @layer components {
-  /* Unified Deep Midnight Dark Glassmorphism Panel */
+  /* Restrained Obsidian Dark Glass Panel */
   .glass-panel {
     position: relative;
     background: linear-gradient(
-      135deg,
-      rgba(16, 24, 46, 0.8) 0%,
-      rgba(8, 12, 24, 0.88) 52%,
-      rgba(4, 7, 15, 0.94) 100%
+      145deg,
+      rgba(13, 18, 32, 0.84) 0%,
+      rgba(8, 11, 22, 0.9) 55%,
+      rgba(5, 7, 15, 0.95) 100%
     );
     border: 1px solid transparent;
     background-clip: padding-box;
     box-shadow:
-      0 24px 60px -20px rgba(0, 0, 0, 0.88),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-      inset 0 0 28px -12px rgba(34, 211, 238, 0.1);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+      0 22px 54px -22px rgba(0, 0, 0, 0.88),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .glass-panel::before {
@@ -103,10 +101,10 @@ html[data-custom-cursor="true"] * {
     border-radius: inherit;
     padding: 1px;
     background: linear-gradient(
-      135deg,
-      rgba(var(--sky-glow-rgb, 34, 211, 238), 0.36),
-      rgba(255, 255, 255, 0.08) 46%,
-      rgba(139, 92, 246, 0.28)
+      145deg,
+      rgba(255, 255, 255, 0.16),
+      rgba(var(--sky-glow-rgb, 56, 189, 248), 0.18) 38%,
+      rgba(255, 255, 255, 0.05) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -118,21 +116,21 @@ html[data-custom-cursor="true"] * {
 
   .glass-spotlight {
     background-image: radial-gradient(
-      300px circle at var(--gx, 50%) var(--gy, 50%),
-      rgba(var(--sky-glow-rgb, 34, 211, 238), 0.17),
-      rgba(139, 92, 246, 0.06) 46%,
-      transparent 75%
+      280px circle at var(--gx, 50%) var(--gy, 50%),
+      rgba(var(--sky-glow-rgb, 56, 189, 248), 0.12),
+      rgba(255, 255, 255, 0.03) 48%,
+      transparent 76%
     );
     opacity: var(--glow-opacity, 0);
     transition: opacity 220ms ease;
   }
 
-  /* Subtle procedural SVG noise overlay inside glass surfaces */
+  /* Subtle procedural grain inside dark glass surfaces */
   .glass-noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
   }
 
-  /* Precision HUD Corner Brackets (used sparingly) */
+  /* Fine Architectural Corner Hairlines */
   .hud-brackets {
     position: relative;
   }
@@ -143,10 +141,10 @@ html[data-custom-cursor="true"] * {
     border-radius: inherit;
     pointer-events: none;
     background:
-      linear-gradient(to right, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 100% 1.5px no-repeat,
-      linear-gradient(to bottom, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 1.5px 100% no-repeat,
-      linear-gradient(to left, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 100% 1.5px no-repeat,
-      linear-gradient(to top, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 1.5px 100% no-repeat;
+      linear-gradient(to right, rgba(255, 255, 255, 0.34) 10px, transparent 10px) 0 0 / 100% 1px no-repeat,
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.34) 10px, transparent 10px) 0 0 / 1px 100% no-repeat,
+      linear-gradient(to left, rgba(255, 255, 255, 0.24) 10px, transparent 10px) 100% 100% / 100% 1px no-repeat,
+      linear-gradient(to top, rgba(255, 255, 255, 0.24) 10px, transparent 10px) 100% 100% / 1px 100% no-repeat;
   }
 }
 

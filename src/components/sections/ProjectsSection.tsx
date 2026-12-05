@@ -376,9 +376,9 @@ const TiltProjectCard: React.FC<TiltProjectCardProps> = ({
               type="button"
               data-testid={`open-project-${project.id}`}
               onClick={() => onOpen(project)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-400/20 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:border-white/35 hover:bg-white/[0.11] hover:text-white cursor-pointer"
             >
-              <Layers className="h-3.5 w-3.5" />
+              <Layers className="h-3.5 w-3.5 text-sky-300" />
               <span>Inspect Details</span>
             </button>
             <button
@@ -389,8 +389,8 @@ const TiltProjectCard: React.FC<TiltProjectCardProps> = ({
               title="Select to compare architecture side-by-side"
               className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 isCompared
-                  ? 'border-violet-300/70 bg-violet-500/25 text-violet-100'
-                  : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-violet-400/50 hover:text-white'
+                  ? 'border-white/40 bg-white/[0.14] text-white'
+                  : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-white/30 hover:text-white'
               }`}
             >
               <GitCompare className="h-3.5 w-3.5" />
@@ -404,7 +404,7 @@ const TiltProjectCard: React.FC<TiltProjectCardProps> = ({
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#22D3EE] to-[#3B82F6] px-3 py-1.5 text-xs font-semibold text-[#05070F] transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#05070F] transition-colors hover:bg-white"
               >
                 <span>Live Demo</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -415,7 +415,7 @@ const TiltProjectCard: React.FC<TiltProjectCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.title} GitHub repository`}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-xs text-slate-200 transition-colors hover:border-cyan-300/50 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-xs text-slate-200 transition-colors hover:border-white/35 hover:text-white"
             >
               <Github className="h-3.5 w-3.5" />
               <span>GitHub</span>
@@ -538,11 +538,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.6 }}
           >
-            <p className="font-mono-tabular text-xs tracking-[0.22em] text-cyan-300 uppercase">
-              04 // SHIPPED WORK · GITHUB
+            <p className="font-mono-tabular text-xs tracking-[0.2em] text-slate-400 uppercase">
+              04 · Selected Projects
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Production builds & open-source engineering.
+              Things I’ve built and shipped on GitHub.
             </h2>
           </motion.div>
 
@@ -666,7 +666,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   setCompareModalOpen(true);
                   onCompareOpened?.();
                 }}
-                className="rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#8B5CF6] px-3.5 py-1.5 text-xs font-semibold text-[#05070F] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                className="rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-[#05070F] hover:bg-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
                 Compare Side-by-Side
               </button>
@@ -858,10 +858,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             setSelectedProject(null);
                             onAskAiAboutProject(proj);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/45 bg-violet-500/15 px-3.5 py-2 text-xs font-medium text-violet-100 transition-colors hover:border-violet-300/75 hover:bg-violet-500/25 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-slate-100 transition-colors hover:border-white/40 hover:bg-white/[0.1] cursor-pointer"
                         >
-                          <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-                          <span>Ask AI About Build</span>
+                          <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+                          <span>Ask About Build</span>
                         </button>
                       )}
                     </div>

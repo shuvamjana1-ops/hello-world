@@ -35,11 +35,11 @@ export type MagneticButtonProps = AnchorProps | ButtonProps;
 
 const VARIANT_CLASSES: Record<MagneticVariant, string> = {
   primary:
-    'bg-gradient-to-r from-[#22D3EE] via-[#38BDF8] to-[#8B5CF6] text-[#05070F] font-semibold shadow-[0_12px_36px_-10px_rgba(34,211,238,0.55)] hover:shadow-[0_18px_46px_-8px_rgba(34,211,238,0.72)]',
+    'bg-slate-100 text-[#05070F] font-semibold shadow-[0_10px_28px_-10px_rgba(255,255,255,0.3)] hover:bg-white hover:shadow-[0_14px_34px_-10px_rgba(255,255,255,0.42)]',
   glass:
-    'glass-panel text-slate-100 hover:text-white hover:shadow-[0_16px_42px_-12px_rgba(139,92,246,0.45)]',
+    'glass-panel text-slate-100 hover:text-white hover:shadow-[0_14px_36px_-14px_rgba(56,189,248,0.28)]',
   subtle:
-    'border border-white/15 bg-white/[0.04] text-slate-200 hover:border-cyan-400/50 hover:bg-white/[0.08] hover:text-white',
+    'border border-white/15 bg-white/[0.04] text-slate-200 hover:border-white/35 hover:bg-white/[0.08] hover:text-white',
 };
 
 /**

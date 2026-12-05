@@ -482,7 +482,7 @@ export function App() {
     setAutoTourActive((prev) => {
       const next = !prev;
       synthAudio.playChime(next ? 523.25 : 392);
-      showToast(next ? 'Autopilot Cinematic Tour Started' : 'Autopilot Tour Stopped');
+      showToast(next ? 'Guided Tour Started' : 'Guided Tour Stopped');
       return next;
     });
   }, [recordAction, showToast]);

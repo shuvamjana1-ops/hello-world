@@ -117,13 +117,12 @@ export const SceneDock: React.FC<SceneDockProps> = ({
       >
         {collapsed ? (
           <>
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22D3EE]" />
-            <ChevronUp className="h-3 w-3 text-cyan-300" />
+            <ChevronUp className="h-3 w-3 text-slate-300" />
             <span>Controls</span>
           </>
         ) : (
           <>
-            <ChevronDown className="h-3 w-3 text-cyan-300" />
+            <ChevronDown className="h-3 w-3 text-slate-300" />
             <span>Hide</span>
           </>
         )}
@@ -267,7 +266,7 @@ export const SceneDock: React.FC<SceneDockProps> = ({
               data-testid="dock-tour-btn"
               aria-pressed={autoTourActive}
               onClick={onToggleAutoTour}
-              title="Cinematic Autopilot Tour (T)"
+              title="Guided Tour (T)"
               className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 autoTourActive
                   ? 'border-emerald-300/70 bg-emerald-500/20 text-emerald-100'
@@ -304,10 +303,10 @@ export const SceneDock: React.FC<SceneDockProps> = ({
               type="button"
               data-testid="open-ai-chat-btn"
               onClick={onOpenChat}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-violet-400/35 bg-violet-500/14 px-2 py-1.5 text-xs font-medium text-violet-100 transition-colors hover:border-violet-300/70 hover:bg-violet-500/24 cursor-pointer"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.06] px-2 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:border-white/40 hover:bg-white/[0.12] cursor-pointer"
             >
-              <MessageSquare className="h-3.5 w-3.5 text-violet-300" />
-              <span>AI</span>
+              <MessageSquare className="h-3.5 w-3.5 text-sky-300" />
+              <span>Q&A</span>
             </button>
 
             <button

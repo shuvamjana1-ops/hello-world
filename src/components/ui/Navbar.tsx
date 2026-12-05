@@ -55,14 +55,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <img
             src={portfolioConfig.profile.photoUrl}
             alt={portfolioConfig.profile.name}
-            className="h-8 w-8 shrink-0 rounded-lg object-cover object-top ring-1 ring-cyan-300/45 transition-transform duration-300 group-hover:scale-105"
+            className="h-8 w-8 shrink-0 rounded-lg object-cover object-top ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-105"
           />
           <div className="flex flex-col whitespace-nowrap">
-            <span className="font-display text-xs font-semibold tracking-[0.2em] text-white sm:text-sm">
+            <span className="font-display text-xs font-semibold tracking-[0.14em] text-white sm:text-sm">
               {portfolioConfig.profile.brandMark}
             </span>
-            <span className="hidden font-mono-tabular text-[10px] tracking-[0.14em] text-cyan-300/80 lg:inline">
-              B.TECH · FULL-STACK & IOT
+            <span className="hidden text-[11px] text-slate-400 lg:inline">
+              JIS University · Contai
             </span>
           </div>
         </a>
@@ -82,18 +82,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-current={isActive ? 'location' : undefined}
                   className={`relative z-10 inline-flex items-center whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium tracking-wide transition-colors lg:px-3 ${
                     isActive
-                      ? 'text-cyan-100'
-                      : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                      ? 'text-white'
+                      : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-lg bg-cyan-400/14 ring-1 ring-cyan-400/45 shadow-[0_0_16px_rgba(34,211,238,0.22)]"
+                      className="absolute inset-0 -z-10 rounded-lg bg-white/[0.09] ring-1 ring-white/15"
                     />
                   )}
-                  <span className="mr-1.5 font-mono-tabular text-[10px] text-cyan-400/75">
+                  <span className="mr-1.5 font-mono-tabular text-[10px] text-slate-500">
                     {section.indexLabel}
                   </span>
                   {section.label}
@@ -110,19 +110,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-slate-200 hover:border-cyan-300/40 hover:text-white cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-slate-200 hover:border-white/35 hover:text-white cursor-pointer"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
 
-        {/* Razor-thin bottom scroll laser progress */}
+        {/* Hairline bottom scroll progress */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-white/[0.04]"
         >
           <div
-            className="h-full bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-400 transition-[width] duration-150"
+            className="h-full bg-white/55 transition-[width] duration-150"
             style={{ width: `${Math.min(100, Math.max(2, scrollPercent))}%` }}
           />
         </div>

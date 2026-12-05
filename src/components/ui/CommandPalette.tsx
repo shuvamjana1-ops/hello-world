@@ -148,9 +148,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
       {
         id: 'action:tour',
-        label: 'Start / Stop Cinematic Autopilot Tour',
+        label: 'Start / Stop Guided Scroll Tour',
         group: 'Actions',
-        keywords: 'autopilot tour scroll cinematic auto',
+        keywords: 'autopilot tour scroll guided auto',
         shortcut: 'T',
       },
       {
@@ -168,9 +168,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
       {
         id: 'action:chat',
-        label: 'Open Gemini Portfolio Assistant',
+        label: 'Open Portfolio Q&A',
         group: 'Actions',
-        keywords: 'ai chat gemini assistant ask questions bot',
+        keywords: 'chat qa ask questions projects',
         shortcut: 'C',
       },
       {

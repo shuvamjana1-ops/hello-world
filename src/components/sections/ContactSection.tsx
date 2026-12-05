@@ -79,7 +79,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       data-testid="section-contact"
       className="relative px-5 pt-16 pb-28 sm:px-8 sm:pt-20 sm:pb-32 lg:px-12"
     >
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -93,22 +93,22 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           >
             <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="shrink-0">
-                <div className="flex items-center gap-2 font-mono-tabular text-[10px] tracking-[0.2em] text-cyan-300 uppercase">
-                  <span>06 // CONNECT</span>
+                <div className="flex items-center gap-2 font-mono-tabular text-[10px] tracking-[0.18em] text-slate-400 uppercase">
+                  <span>06 · Contact</span>
                   <span className="text-slate-600">·</span>
-                  <span className="inline-flex items-center gap-1 text-slate-400">
-                    <MapPin className="h-3 w-3 text-cyan-300" />
+                  <span className="inline-flex items-center gap-1 text-slate-300">
+                    <MapPin className="h-3 w-3 text-sky-300" />
                     {profile.location}
                   </span>
                 </div>
                 <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight text-white">
-                  Reach Shuvam Directly
+                  Get in Touch
                 </h2>
               </div>
 
               {/* Pill Buttons Only */}
               <div
-                className="flex flex-wrap items-center gap-2"
+                className="flex flex-wrap items-center gap-1.5 xl:flex-nowrap"
                 role="group"
                 aria-label="Direct contact and social pill links"
               >
@@ -125,8 +125,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     }
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
                       accent
-                        ? 'bg-gradient-to-r from-[#22D3EE] to-[#3B82F6] font-semibold text-[#05070F] shadow-[0_0_20px_rgba(34,211,238,0.3)] hover:opacity-95'
-                        : 'border border-white/15 bg-white/[0.05] text-slate-100 hover:border-cyan-400/60 hover:bg-cyan-400/12 hover:text-white'
+                        ? 'bg-slate-100 font-semibold text-[#05070F] hover:bg-white'
+                        : 'border border-white/15 bg-white/[0.05] text-slate-100 hover:border-white/35 hover:bg-white/[0.1] hover:text-white'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />

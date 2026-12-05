@@ -66,11 +66,11 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.6 }}
           >
-            <p className="font-mono-tabular text-xs tracking-[0.22em] text-violet-300 uppercase">
-              05 // CHRONOLOGY
+            <p className="font-mono-tabular text-xs tracking-[0.2em] text-slate-400 uppercase">
+              05 · Education & Experience
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Education, leadership & engineering journey.
+              Schooling, university, and where I’ve led tech.
             </h2>
           </motion.div>
 
@@ -117,7 +117,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
                 ? { scaleY: 1, transformOrigin: 'top' }
                 : { scaleY: spineScaleY, transformOrigin: 'top' }
             }
-            className="absolute top-2 bottom-2 left-[11px] w-[3px] rounded-full bg-gradient-to-b from-[#22D3EE] via-[#3B82F6] to-[#8B5CF6] shadow-[0_0_16px_rgba(34,211,238,0.75)] sm:left-[15px]"
+            className="absolute top-2 bottom-2 left-[11px] w-[2px] rounded-full bg-gradient-to-b from-sky-300/80 via-slate-300/45 to-white/10 sm:left-[15px]"
           />
 
           <div className="space-y-7">

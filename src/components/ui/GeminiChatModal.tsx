@@ -37,8 +37,8 @@ const STARTER_PROMPTS = [
 const INITIAL_WELCOME: ChatMessage = {
   id: 'welcome',
   role: 'model',
-  text: 'Hi! I’m Shuvam Jana’s AI Portfolio Assistant. Ask me anything about his B.Tech journey at JIS University, Contai Model Institution, Medha Sandhani tech leadership, Arduino/IoT builds, or live GitHub projects.',
-  modelLabel: 'Portfolio Concierge',
+  text: 'Hey! Ask me anything about my projects, JIS University coursework, Contai Model Institution background, Medha Sandhani quiz tech, or Arduino IoT builds.',
+  modelLabel: 'Portfolio Q&A',
 };
 
 /**
@@ -118,7 +118,7 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
       if (!res.ok || !data.reply) {
         setError(
           data.error ||
-            'Unable to get a response from Gemini right now. Please try again.'
+            'Could not reach the Q&A service right now. Please try again.'
         );
         return;
       }
@@ -129,12 +129,12 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
         text: data.reply,
         modelLabel:
           data.model === 'gemini-3.1-flash-lite'
-            ? 'Gemini Flash-Lite'
-            : 'Gemini Hydrogen',
+            ? 'Quick reply'
+            : 'Detailed reply',
       };
       setMessages((prev) => [...prev, modelMsg]);
     } catch {
-      setError('Network error while contacting the portfolio chat server.');
+      setError('Network error while reaching the Q&A endpoint.');
     } finally {
       setLoading(false);
     }
@@ -197,19 +197,19 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                     id="gemini-chat-title"
                     className="font-display text-sm font-bold text-white sm:text-base"
                   >
-                    Gemini Portfolio Assistant
+                    Portfolio Q&A
                   </h2>
                   <p className="font-mono-tabular text-[10px] tracking-[0.14em] text-slate-400 uppercase">
-                    Multi-Turn Q&A · Grounded on Shuvam Jana
+                    Ask about Shuvam’s work & projects
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                {/* Model Mode Toggle */}
+                {/* Reply Speed Toggle */}
                 <div
                   role="group"
-                  aria-label="Select Gemini chat model speed"
+                  aria-label="Select reply style"
                   className="inline-flex rounded-xl border border-white/12 bg-[#050814] p-0.5"
                 >
                   <button
@@ -219,12 +219,12 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                     onClick={() => setMode('general')}
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                       mode === 'general'
-                        ? 'bg-cyan-400/20 text-cyan-100'
+                        ? 'bg-white/[0.12] text-white'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <Sparkles className="h-3 w-3" />
-                    <span>General</span>
+                    <span>Detailed</span>
                   </button>
                   <button
                     type="button"
@@ -233,12 +233,12 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                     onClick={() => setMode('fast')}
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                       mode === 'fast'
-                        ? 'bg-violet-500/25 text-violet-100'
+                        ? 'bg-white/[0.12] text-white'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <Zap className="h-3 w-3" />
-                    <span>Fast</span>
+                    <span>Quick</span>
                   </button>
                 </div>
 
@@ -248,7 +248,7 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                   onClick={handleReset}
                   title="Reset conversation"
                   aria-label="Reset conversation"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-slate-300 transition-colors hover:border-cyan-300/45 hover:text-white cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-slate-300 transition-colors hover:border-white/35 hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -257,8 +257,8 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                   type="button"
                   data-testid="close-gemini-chat"
                   onClick={onClose}
-                  aria-label="Close Gemini chat"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-slate-300 transition-colors hover:border-cyan-300/45 hover:text-white cursor-pointer"
+                  aria-label="Close Portfolio Q&A"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-slate-300 transition-colors hover:border-white/35 hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -318,8 +318,7 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-[#0e162e] px-4 py-3 text-xs text-slate-300">
-                    Thinking with{' '}
-                    {mode === 'fast' ? 'Gemini Flash-Lite' : 'Gemini Hydrogen'}...
+                    Replying...
                   </div>
                 </div>
               )}
@@ -373,15 +372,15 @@ export const GeminiChatModal: React.FC<GeminiChatModalProps> = ({
                   }
                 }}
                 placeholder="Ask about Shuvam’s projects, Arduino IoT builds, skills, or background..."
-                aria-label="Ask Gemini Portfolio Assistant"
-                className="max-h-28 min-h-[40px] flex-1 resize-none rounded-xl border border-white/15 bg-[#050814] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/60 focus:outline-none"
+                aria-label="Ask Portfolio Q&A"
+                className="max-h-28 min-h-[40px] flex-1 resize-none rounded-xl border border-white/15 bg-[#050814] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-white/40 focus:outline-none"
               />
 
               <button
                 type="submit"
                 data-testid="gemini-chat-send"
                 disabled={loading || !input.trim()}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-4 text-xs font-semibold text-[#05070F] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-slate-100 px-4 text-xs font-semibold text-[#05070F] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Send</span>

@@ -28,7 +28,7 @@ const SHORTCUT_ITEMS = [
   { id: 'explode', key: 'E', label: 'Explode 3D' },
   { id: 'pulse', key: 'P', label: 'Pulse Shockwave' },
   { id: 'terminal', key: '`', label: 'ShuvamOS CLI' },
-  { id: 'chat', key: 'C', label: 'AI Assistant' },
+  { id: 'chat', key: 'C', label: 'Portfolio Q&A' },
 ];
 
 /**

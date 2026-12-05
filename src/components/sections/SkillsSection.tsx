@@ -115,14 +115,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
             transition={{ duration: 0.6 }}
             className="lg:col-span-6"
           >
-            <p className="font-mono-tabular text-xs tracking-[0.22em] text-violet-300 uppercase">
-              03 // TECHNICAL MATRIX
+            <p className="font-mono-tabular text-xs tracking-[0.2em] text-slate-400 uppercase">
+              03 · Skills & Stack
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Full-stack software paired with embedded hardware depth.
+              Web apps, backends, and Arduino hardware I work with.
             </h2>
 
-            {/* View Switcher: Matrix Cards vs Holographic Radar */}
+            {/* View Switcher: Stack Cards vs Radar View */}
             <div
               role="tablist"
               aria-label="Skills visualization mode"
@@ -136,12 +136,12 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 onClick={() => setViewMode('cards')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   viewMode === 'cards'
-                    ? 'bg-cyan-400/20 text-cyan-100 ring-1 ring-cyan-400/45'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-white/[0.12] text-white ring-1 ring-white/20'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
-                <span>Matrix Cards</span>
+                <span>Stack Cards</span>
               </button>
               <button
                 type="button"
@@ -151,12 +151,12 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 onClick={() => setViewMode('radar')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   viewMode === 'radar'
-                    ? 'bg-violet-500/22 text-violet-100 ring-1 ring-violet-400/50'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-white/[0.12] text-white ring-1 ring-white/20'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <Radar className="h-3.5 w-3.5" />
-                <span>Holographic Radar</span>
+                <span>Radar View</span>
               </button>
             </div>
           </motion.div>

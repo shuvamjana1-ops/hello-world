@@ -36,11 +36,9 @@ const AnimatedStat: React.FC<{ stat: StatCounter; reducedMotion: boolean }> = ({
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="min-w-0"
     >
-      <div className="font-display font-mono-tabular text-2xl leading-none font-bold tracking-tight sm:text-[26px]">
-        <span className="bg-gradient-to-r from-white via-cyan-200 to-violet-300 bg-clip-text text-transparent">
-          {stat.value}
-          {stat.suffix}
-        </span>
+      <div className="font-display font-mono-tabular text-2xl leading-none font-bold tracking-tight text-white sm:text-[26px]">
+        {stat.value}
+        {stat.suffix}
       </div>
       <div className="mt-1.5 text-xs leading-snug text-slate-400">
         {stat.label}
@@ -127,7 +125,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
       icon: Shield,
       title: 'Martial Arts Discipline',
       detail:
-        'Guided by "Vir bhogya basundhara" — composure, focus, and steady execution under real-world pressure.',
+        'Guided by "Vir bhogya basundhara": staying calm, focused, and steady under real-world pressure.',
     },
   ];
 
@@ -147,11 +145,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end"
         >
           <div className="max-w-3xl">
-            <p className="font-mono-tabular text-xs tracking-[0.2em] text-cyan-300 uppercase">
+            <p className="font-mono-tabular text-xs tracking-[0.2em] text-slate-400 uppercase">
               02 · About Me
             </p>
             <h2 className="mt-1.5 font-display text-2xl leading-snug font-bold tracking-tight text-white [text-wrap:balance] sm:text-3xl">
-              Engineering with discipline, from microcontrollers to production web apps.
+              From Arduino wiring on my desk to live web apps on GitHub.
             </h2>
           </div>
 

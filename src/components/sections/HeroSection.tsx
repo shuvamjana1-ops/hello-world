@@ -200,17 +200,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12">
         {/* Left Content Column */}
         <div className="relative z-10 lg:col-span-6">
-          {/* Restraint HUD Kicker */}
+          {/* Editorial Kicker */}
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-tabular text-[11px] tracking-[0.22em] text-cyan-300/90 uppercase"
+            className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-tabular text-[11px] tracking-[0.2em] text-slate-400 uppercase"
           >
-            <span>01 // PORTFOLIO</span>
-            <span className="h-px w-8 bg-cyan-400/40" aria-hidden="true" />
+            <span>01 · Portfolio</span>
+            <span className="h-px w-8 bg-white/20" aria-hidden="true" />
             <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <MapPin className="h-3.5 w-3.5 text-cyan-300" />
+              <MapPin className="h-3.5 w-3.5 text-sky-300" />
               {profile.location}
             </span>
           </motion.div>
@@ -221,9 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span key={word} className="mr-4 inline-block overflow-hidden align-bottom">
                 <motion.span
                   className={`inline-block ${
-                    index === 1
-                      ? 'hero-liquid-shimmer bg-gradient-to-r from-white via-cyan-200 via-50% to-violet-300 bg-clip-text text-transparent'
-                      : 'text-white'
+                    index === 1 ? 'text-slate-300' : 'text-white'
                   }`}
                   initial={
                     reducedMotion
@@ -250,11 +248,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             transition={{ duration: 0.65, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="mt-6 space-y-3"
           >
-            <p className="font-heading text-lg font-medium text-cyan-200 sm:text-xl">
+            <p className="font-heading text-lg font-medium text-sky-200 sm:text-xl">
               {profile.role}
             </p>
-            <div className="flex h-6 items-center gap-2 overflow-hidden font-mono-tabular text-xs text-violet-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-400 shadow-[0_0_8px_#8B5CF6]" />
+            <div className="flex h-6 items-center gap-2 overflow-hidden font-mono-tabular text-xs text-slate-400">
+              <span aria-hidden="true" className="text-sky-300">›</span>
               <AnimatePresence mode="wait">
                 <motion.span
                   key={specialtyIdx}
@@ -277,11 +275,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   onPulseCore?.();
                 }}
                 title="Click to pulse core & decode motto"
-                className="inline font-mono-tabular text-cyan-200 transition-colors hover:text-white cursor-pointer text-left"
+                className="inline font-mono-tabular text-slate-100 underline decoration-white/25 underline-offset-4 transition-colors hover:text-sky-200 cursor-pointer text-left"
               >
                 {mottoText}
               </button>
-              {' — building resilient software & Arduino IoT systems.'}
+              {' — I build web software and Arduino IoT hardware.'}
             </p>
             <p className="max-w-lg text-sm leading-relaxed text-slate-400">
               {profile.heroSummary}
@@ -357,12 +355,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               : 'border-transparent hover:border-cyan-400/25'
           } p-4 cursor-pointer`}
         >
-          {/* Minimal HUD telemetry header */}
-          <div className="flex items-center justify-between gap-2 font-mono-tabular text-[10px] tracking-[0.2em] text-slate-400 uppercase">
-            <span className="pointer-events-none inline-flex items-center gap-1.5 text-cyan-300/85">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
-              {CRYSTAL_FORMS[crystalForm].shortLabel} CORE ·{' '}
-              {warpMode ? 'WARP' : xrayMode ? 'X-RAY' : zeroGravity ? 'ZERO-G' : 'LIVE'}
+          {/* Minimal stage header */}
+          <div className="flex items-center justify-between gap-2 font-mono-tabular text-[10px] tracking-[0.18em] text-slate-400 uppercase">
+            <span className="pointer-events-none text-slate-300">
+              {CRYSTAL_FORMS[crystalForm].shortLabel} ·{' '}
+              {warpMode ? 'WARP' : xrayMode ? 'X-RAY' : zeroGravity ? 'ZERO-G' : 'INTERACTIVE'}
             </span>
             {onOpenTechLab && (
               <button
