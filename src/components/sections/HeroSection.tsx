@@ -1,164 +1,191 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, Compass, Mail } from 'lucide-react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, Check, Download, MapPin } from 'lucide-react';
 import { portfolioConfig } from '../../config/portfolio.config';
-import { InteractivePortraitFrame } from '../ui/InteractivePortraitFrame';
+import { buildResumePlainText } from '../../utils/portfolioLogic';
 import { MagneticButton } from '../ui/MagneticButton';
 
 interface HeroSectionProps {
-  onNavigate: (id: string) => void;
-  prefersReducedMotion: boolean;
+  onNavigate: (sectionId: string) => void;
+  reducedMotion: boolean;
 }
 
-const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-
+/**
+ * Section 01 — Hero
+ * Asymmetric glass-and-type stage: left column showcases staggered display typography
+ * and magnetic glass CTAs while the right side frames the refractive 3D crystal.
+ */
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onNavigate,
-  prefersReducedMotion,
+  reducedMotion,
 }) => {
-  const fullName = portfolioConfig.profile.name;
-  const [displayName, setDisplayName] = useState(prefersReducedMotion ? fullName : '');
+  const { profile } = portfolioConfig;
+  const [downloaded, setDownloaded] = useState(false);
 
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setDisplayName(fullName);
-      return;
-    }
+  const nameWords = profile.name.split(' ');
 
-    let step = 0;
-    const totalSteps = fullName.length * 2;
-    const timer = window.setInterval(() => {
-      step += 1;
-      const revealedCount = Math.floor(step / 2);
-      const next = fullName
-        .split('')
-        .map((char, idx) => {
-          if (char === ' ') return ' ';
-          if (idx < revealedCount) return char;
-          if (idx === revealedCount) {
-            return SCRAMBLE_CHARS[(step + idx) % SCRAMBLE_CHARS.length];
-          }
-          return '';
-        })
-        .join('');
+  const handleDownloadResume = () => {
+    const content = buildResumePlainText(portfolioConfig);
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Shuvam_Jana_Resume.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      setDisplayName(next);
-
-      if (step >= totalSteps) {
-        setDisplayName(fullName);
-        window.clearInterval(timer);
-      }
-    }, 45);
-
-    return () => window.clearInterval(timer);
-  }, [fullName, prefersReducedMotion]);
+    setDownloaded(true);
+    window.setTimeout(() => setDownloaded(false), 3000);
+  };
 
   return (
     <section
       id="hero"
-      className="relative z-10 min-h-screen flex flex-col justify-between px-6 pt-28 pb-10 mx-auto max-w-6xl"
+      data-testid="section-hero"
+      className="relative flex min-h-screen items-center px-5 pt-28 pb-32 sm:px-8 sm:pb-24 lg:px-12"
     >
-      <div className="my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left Column: Editorial Introduction & Standout CTAs */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55 }}
-          className="lg:col-span-7 space-y-6"
-        >
-          {/* Unboxed Role & Location Kicker */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-cyan-300 tracking-wide">
-            <span>{portfolioConfig.profile.role}</span>
-            <span aria-hidden="true" className="text-slate-500">
-              ·
-            </span>
-            <span className="text-slate-300">{portfolioConfig.profile.location}</span>
-          </div>
-
-          {/* Main Name with Typewriter/Scramble Reveal */}
-          <h1
-            aria-label={fullName}
-            className="font-display text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-tight text-white leading-[1.05] text-balance min-h-[1.1em]"
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12">
+        {/* Left Content Column */}
+        <div className="relative z-10 lg:col-span-6">
+          {/* Restraint HUD Kicker */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-tabular text-[11px] tracking-[0.22em] text-cyan-300/90 uppercase"
           >
-            <span className="bg-gradient-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
-              {displayName || fullName}
+            <span>01 // PORTFOLIO</span>
+            <span className="h-px w-8 bg-cyan-400/40" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
+              <MapPin className="h-3.5 w-3.5 text-cyan-300" />
+              {profile.location}
             </span>
+          </motion.div>
+
+          {/* Staggered Display Name */}
+          <h1 className="font-display text-5xl leading-[1.02] font-bold tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
+            {nameWords.map((word, index) => (
+              <span key={word} className="mr-4 inline-block overflow-hidden align-bottom">
+                <motion.span
+                  className={`inline-block ${
+                    index === 1
+                      ? 'bg-gradient-to-r from-white via-cyan-200 to-violet-300 bg-clip-text text-transparent'
+                      : 'text-white'
+                  }`}
+                  initial={
+                    reducedMotion
+                      ? false
+                      : { opacity: 0, y: 42, filter: 'blur(8px)' }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: 0.72,
+                    delay: 0.08 + index * 0.14,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  {word}
+                </motion.span>
+              </span>
+            ))}
           </h1>
 
-          {/* Tagline & Secondary Discipline */}
-          <div className="space-y-1.5">
-            <p className="font-display text-sm sm:text-base tracking-[0.2em] text-cyan-300 uppercase">
-              {portfolioConfig.profile.tagline}
+          {/* Role & Tagline */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-6 space-y-3"
+          >
+            <p className="font-heading text-lg font-medium text-cyan-200 sm:text-xl">
+              {profile.role}
             </p>
-            <p className="text-xs sm:text-sm font-medium text-slate-400 tracking-wide">
-              {portfolioConfig.profile.secondaryRole}
+            <p className="max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
+              {profile.tagline}
             </p>
-          </div>
+            <p className="max-w-lg text-sm leading-relaxed text-slate-400">
+              {profile.heroSummary}
+            </p>
+          </motion.div>
 
-          {/* Concise Authentic Summary */}
-          <p className="max-w-xl text-base sm:text-lg text-slate-300 leading-relaxed">
-            {portfolioConfig.profile.heroSummary}
-          </p>
-
-          {/* Standout Primary CTA & Tactile Secondary Actions */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-2">
+          {/* Magnetic Glass CTAs */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-9 flex flex-wrap items-center gap-4"
+          >
             <MagneticButton
               variant="primary"
-              size="lg"
+              testId="hero-view-projects-btn"
               onClick={() => onNavigate('projects')}
-              prefersReducedMotion={prefersReducedMotion}
             >
-              <span>Explore Projects</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+              <span>View Projects</span>
+              <ArrowUpRight className="h-4 w-4" />
             </MagneticButton>
 
             <MagneticButton
-              variant="secondary"
-              size="lg"
-              onClick={() => onNavigate('experience')}
-              prefersReducedMotion={prefersReducedMotion}
+              variant="glass"
+              testId="hero-download-resume-btn"
+              onClick={handleDownloadResume}
             >
-              <Compass className="w-4 h-4 text-cyan-300" />
-              <span>View Timeline</span>
+              {downloaded ? (
+                <>
+                  <Check className="h-4 w-4 text-cyan-300" />
+                  <span>Resume Downloaded</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4 text-cyan-300" />
+                  <span>Download Resume</span>
+                </>
+              )}
             </MagneticButton>
+          </motion.div>
 
-            <MagneticButton
-              variant="subtle"
-              size="lg"
-              onClick={() => onNavigate('contact')}
-              prefersReducedMotion={prefersReducedMotion}
-            >
-              <Mail className="w-4 h-4 text-slate-300 group-hover:text-cyan-300 transition-colors" />
-              <span>Contact</span>
-            </MagneticButton>
-          </div>
-        </motion.div>
+          {/* Compact Authentic Identity Strip */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.62 }}
+            className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs text-slate-400"
+          >
+            <span>
+              <strong className="font-medium text-slate-200">JIS University</strong> · B.Tech 1st Year
+            </span>
+            <span>
+              <strong className="font-medium text-slate-200">Medha Sandhani</strong> · Tech Lead
+            </span>
+            <span>
+              <strong className="font-medium text-slate-200">GitHub</strong> · 7 Repositories
+            </span>
+          </motion.div>
+        </div>
 
-        {/* Right Column: Interactive 3D-Tilting Portrait Centerpiece */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.1 }}
-          className="lg:col-span-5"
-        >
-          <InteractivePortraitFrame
-            onNavigate={onNavigate}
-            prefersReducedMotion={prefersReducedMotion}
-          />
-        </motion.div>
+        {/* Right Side Stage — Open for the 3D Refractive Glass Crystal Centerpiece */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden min-h-[380px] lg:col-span-5 lg:block"
+        />
       </div>
 
-      {/* Scroll Prompt */}
-      <div className="flex justify-center pt-8">
-        <button
-          type="button"
-          onClick={() => onNavigate('about')}
-          className="group inline-flex flex-col items-center gap-2 text-xs font-medium tracking-[0.18em] text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
-        >
-          <span>Scroll to explore</span>
-          <ArrowDown className="w-4 h-4 text-cyan-300 group-hover:translate-y-1 transition-transform" />
-        </button>
-      </div>
+      {/* Bottom Scroll Cue */}
+      <motion.button
+        type="button"
+        onClick={() => onNavigate('about')}
+        aria-label="Scroll to About section"
+        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.75 }}
+        className="group absolute bottom-20 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 font-mono-tabular text-[10px] tracking-[0.26em] text-slate-400 uppercase transition-colors hover:text-cyan-300 sm:flex cursor-pointer"
+      >
+        <span>Scroll</span>
+        <span className="flex h-8 w-5 items-start justify-center rounded-full border border-white/25 p-1">
+          <ArrowDown className="h-3 w-3 text-cyan-300 transition-transform duration-300 group-hover:translate-y-1" />
+        </span>
+      </motion.button>
     </section>
   );
 };

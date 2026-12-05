@@ -1,17 +1,13 @@
 /**
  * ============================================================================
- * PORTFOLIO CONFIGURATION FILE
+ * PORTFOLIO CONFIGURATION FILE — CINEMATIC 3D SCROLL JOURNEY
  * ============================================================================
- * Customize personal details, theme colors, 3D scene settings, skills,
- * real GitHub projects, and chronological education/experience here.
+ * Edit personal details, theme palette (#05070F / #22D3EE / #8B5CF6),
+ * 3D scene moments, skills, GitHub projects, timeline, and social links here.
  * ============================================================================
  */
 
-export type CoreGeometryShape =
-  | 'icosahedron'
-  | 'octahedron'
-  | 'dodecahedron'
-  | 'torusKnot';
+export type SkillGroupName = 'Frontend' | 'Backend' | 'Hardware & IoT' | 'Tools & Craft';
 
 export type ProjectCategory = 'AI & Web' | 'IoT & Hardware' | 'Mobile & Civic';
 
@@ -29,11 +25,10 @@ export type TimelineCategory = 'Education' | 'Work & Leadership' | 'Discipline';
 export interface SkillItem {
   id: string;
   name: string;
-  category: 'Languages & Data' | 'Hardware & IoT' | 'Web & Mobile';
+  group: SkillGroupName;
   proficiency: number; // 0 - 100
   summary: string;
-  color: string; // Hex accent for 3D node & highlight bar
-  ring: 1 | 2;
+  color: string;
 }
 
 export interface ProjectItem {
@@ -41,6 +36,7 @@ export interface ProjectItem {
   title: string;
   category: ProjectCategory;
   year: string;
+  impact: string;
   description: string;
   highlights: string[];
   techStack: string[];
@@ -57,7 +53,7 @@ export interface ExperienceItem {
   location: string;
   category: TimelineCategory;
   description: string;
-  focus: string[];
+  achievements: string[];
 }
 
 export interface StatCounter {
@@ -67,195 +63,250 @@ export interface StatCounter {
   suffix: string;
 }
 
+export interface SceneMomentConfig {
+  id: string;
+  indexLabel: string;
+  label: string;
+  /** Key accent light hex color for this section's 3D scene moment */
+  lightColor: string;
+  /** Secondary rim light hex color */
+  rimColor: string;
+}
+
 export const portfolioConfig = {
   /**
-   * 1. THEME & 3D OBJECT CUSTOMIZATION
-   * Change accent hex colors or swap `heroShape` between:
-   * 'icosahedron' | 'octahedron' | 'dodecahedron' | 'torusKnot'
+   * 1. THEME & 3D PERFORMANCE BUDGETS
+   * Adjust midnight canvas color, restrained neon accents, and particle budgets.
    */
   theme: {
-    background: '#050814',
-    surface: '#0b1124',
-    cyan: '#22d3ee',
-    purple: '#818cf8',
-    magenta: '#f472b6',
-    heroShape: 'icosahedron' as CoreGeometryShape,
-    rotationSpeed: 0.24,
-    desktopParticles: 380,
-    mobileParticles: 120,
-    desktopStars: 820,
-    mobileStars: 220,
+    background: '#05070F',
+    surface: '#0A0F1F',
+    cyan: '#22D3EE',
+    violet: '#8B5CF6',
+    blueGlow: '#3B82F6',
+    desktopShards: 44,
+    mobileShards: 18,
+    desktopParticles: 340,
+    mobileParticles: 110,
+    desktopStars: 640,
+    mobileStars: 180,
   },
 
   /**
-   * 2. PERSONAL PROFILE & PHOTO
-   * Uses your uploaded portrait at /public/assets/aistudio/20261008_152620_cc2b11f7.jpg
+   * 2. PERSONAL IDENTITY, PHOTOS & LINKS
    */
   profile: {
     brandMark: 'SHUVAM JANA',
     name: 'SHUVAM JANA',
-    role: 'B.Tech 1st Year · JIS University',
-    secondaryRole: 'Arduino & IoT Developer · Martial Artist',
-    tagline: 'Vir bhogya basundhara',
+    role: 'B.Tech 1st Year · Full-Stack & IoT Developer',
+    secondaryRole: 'Tech Lead at Medha Sandhani · Martial Artist',
+    tagline: 'Vir bhogya basundhara — building resilient software & Arduino IoT systems.',
+    motto: 'Vir bhogya basundhara',
     location: 'Contai, India',
     email: 'shuvamjana1@gmail.com',
+    phone: '+91 8513859870',
     whatsapp: '8513859870',
     whatsappUrl: 'https://wa.me/918513859870',
     github: 'https://github.com/shuvamjana1-ops',
+    linkedin:
+      'https://www.linkedin.com/in/shuvam-jana-a34751363?utm_source=share_via&utm_content=profile&utm_medium=member_android',
     instagram: 'https://www.instagram.com/_storm.sonnet_/?__pwa=1#',
     instagramHandle: '@_storm.sonnet_',
-    photoUrl: '/assets/aistudio/20261008_152620_cc2b11f7.jpg',
+    photoUrl:
+      '/assets/aistudio/WhatsApp_Image_2026-12-05_at_11.37.34_AM_60b4cda2.jpeg',
+    alternatePhotoUrl: '/assets/aistudio/20261008_152620_cc2b11f7.jpg',
+    photos: [
+      {
+        id: 'outdoor-portrait',
+        url: '/assets/aistudio/WhatsApp_Image_2026-12-05_at_11.37.34_AM_60b4cda2.jpeg',
+        caption: 'Shuvam Jana · Contai, India',
+      },
+      {
+        id: 'studio-portrait',
+        url: '/assets/aistudio/20261008_152620_cc2b11f7.jpg',
+        caption: 'Shuvam Jana · Builder & Martial Artist',
+      },
+    ],
     heroSummary:
-      'B.Tech 1st Year student at JIS University, Tech Lead at Medha Sandhani Quiz Organization, martial artist, and builder of Arduino, IoT, and full-stack software systems.',
-    portraitQuickFacts: [
-      { label: 'University', value: 'JIS University · B.Tech 1st Year' },
-      { label: 'Schooling', value: 'Contai Model Institution (Class 10 & 12)' },
-      { label: 'Leadership', value: 'Tech Lead · Medha Sandhani Quiz Org' },
-      { label: 'Discipline', value: 'Martial Artist · Arduino & IoT Builder' },
-    ],
+      'B.Tech 1st Year student at JIS University, alumnus of Contai Model Institution (Class 10 & 12, 2024–2026), Tech Lead at Medha Sandhani Quiz Organization, martial artist, and developer of Arduino, IoT, and full-stack software.',
     aboutLead:
-      'I am Shuvam Jana — an alumnus of Contai Model Institution (Class 10 & Class 12, 2024–2026), currently pursuing my B.Tech 1st Year at JIS University, and serving as Tech Lead at Medha Sandhani Quiz Organization.',
+      'I am Shuvam Jana — an alumnus of Contai Model Institution (Class 10 & Class 12, 2024–2026), currently pursuing B.Tech 1st Year at JIS University, and leading technical systems at Medha Sandhani Quiz Organization.',
     aboutBody:
-      'Guided by "Vir bhogya basundhara" and shaped by martial arts discipline, I build dependable hardware and software using Python, SQL, C, C++, TypeScript, and Arduino/IoT platforms—from rover telemetry control systems to real-world civic and healthcare applications.',
-    pillars: [
-      {
-        title: 'Embedded & IoT Hardware',
-        detail:
-          'Arduino Uno WiFi firmware, ultrasonic & IMU sensors, motor drivers, and real-time FastAPI telemetry dashboards.',
-      },
-      {
-        title: 'Core Languages & Data',
-        detail:
-          'Strong foundations in Python, SQL/SQLite, C, and C++ applied to full-stack web apps and algorithmic systems.',
-      },
-      {
-        title: 'Martial Arts & Tech Leadership',
-        detail:
-          'Martial arts focus paired with leading technical execution and digital quiz workflows at Medha Sandhani Quiz Organization.',
-      },
-    ],
+      'Guided by "Vir bhogya basundhara" and martial arts discipline, I bridge embedded Arduino/IoT engineering with clean Python, SQL, C, C++, and TypeScript software—shipping live civic, healthcare, cybersecurity, and rover telemetry tools.',
     stats: [
-      { id: 'repos', label: 'GitHub Repositories', value: 7, suffix: '' },
-      { id: 'live', label: 'Live Deployments', value: 4, suffix: '' },
+      { id: 'repos', label: 'Public GitHub Projects', value: 7, suffix: '' },
+      { id: 'live', label: 'Live Production Apps', value: 4, suffix: '' },
       { id: 'passout', label: 'Class 12 Pass Out', value: 2026, suffix: '' },
       { id: 'languages', label: 'Core Languages', value: 5, suffix: '+' },
     ] as StatCounter[],
   },
 
   /**
-   * 3. NAVIGATION
+   * 3. 6 CINEMATIC SCENE MOMENTS & NAVIGATION
    */
-  navigation: [
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'experience', label: 'Timeline' },
-    { id: 'contact', label: 'Contact' },
-  ],
+  sections: [
+    {
+      id: 'hero',
+      indexLabel: '01',
+      label: 'Hero',
+      lightColor: '#22D3EE',
+      rimColor: '#3B82F6',
+    },
+    {
+      id: 'about',
+      indexLabel: '02',
+      label: 'About',
+      lightColor: '#38BDF8',
+      rimColor: '#8B5CF6',
+    },
+    {
+      id: 'skills',
+      indexLabel: '03',
+      label: 'Skills',
+      lightColor: '#8B5CF6',
+      rimColor: '#22D3EE',
+    },
+    {
+      id: 'projects',
+      indexLabel: '04',
+      label: 'Projects',
+      lightColor: '#22D3EE',
+      rimColor: '#60A5FA',
+    },
+    {
+      id: 'experience',
+      indexLabel: '05',
+      label: 'Experience',
+      lightColor: '#6366F1',
+      rimColor: '#22D3EE',
+    },
+    {
+      id: 'contact',
+      indexLabel: '06',
+      label: 'Contact',
+      lightColor: '#3B82F6',
+      rimColor: '#8B5CF6',
+    },
+  ] as SceneMomentConfig[],
 
   /**
-   * 4. SKILLS SPHERE CONFIGURATION
+   * 4. SKILLS GROUPED INTO 4 GLASS CARDS
    */
+  skillGroups: [
+    'Frontend',
+    'Backend',
+    'Hardware & IoT',
+    'Tools & Craft',
+  ] as SkillGroupName[],
+
   skills: [
     {
-      id: 'python',
-      name: 'Python',
-      category: 'Languages & Data',
-      proficiency: 90,
-      summary:
-        'Backend APIs (FastAPI), machine learning classifiers (TF-IDF), voice-assisted workflows, and automation scripts.',
-      color: '#22d3ee',
-      ring: 1,
-    },
-    {
-      id: 'sql',
-      name: 'SQL & SQLite',
-      category: 'Languages & Data',
+      id: 'typescript-react',
+      name: 'TypeScript & React',
+      group: 'Frontend',
       proficiency: 86,
       summary:
-        'Relational schema design, SQLite persistence, PLpgSQL queries, and structured application data storage.',
-      color: '#38bdf8',
-      ring: 1,
+        'Interactive TypeScript & React 19 apps, responsive dashboards, and PWAs deployed across SENTINEL 1.0, Samajh AI, and ASTRA-X.',
+      color: '#22D3EE',
     },
     {
-      id: 'c',
-      name: 'C Programming',
-      category: 'Languages & Data',
+      id: 'html-css-tailwind',
+      name: 'HTML, CSS & Tailwind',
+      group: 'Frontend',
       proficiency: 88,
       summary:
-        'Low-level procedural logic, memory fundamentals, pointers, and embedded microcontroller routines.',
-      color: '#818cf8',
-      ring: 1,
+        'Accessible WCAG-conscious web layouts, glassmorphism design systems, and mobile-first UI architecture.',
+      color: '#38BDF8',
+    },
+    {
+      id: 'pwa-mobile',
+      name: 'Kotlin & PWA UX',
+      group: 'Frontend',
+      proficiency: 80,
+      summary:
+        'Android care companion development (SehatSaathi) and voice-assisted Hindi shopkeeper PWA workflows (ChaiKhata).',
+      color: '#60A5FA',
+    },
+    {
+      id: 'python',
+      name: 'Python & FastAPI',
+      group: 'Backend',
+      proficiency: 90,
+      summary:
+        'REST/WebSocket telemetry servers, TF-IDF + Logistic Regression classifiers, and automation pipelines.',
+      color: '#8B5CF6',
+    },
+    {
+      id: 'sql-sqlite',
+      name: 'SQL & SQLite',
+      group: 'Backend',
+      proficiency: 86,
+      summary:
+        'Relational schema modeling, native SQLite scan/civic ledgers, and PLpgSQL database logic.',
+      color: '#A78BFA',
+    },
+    {
+      id: 'node-express',
+      name: 'Node.js & Express',
+      group: 'Backend',
+      proficiency: 82,
+      summary:
+        'Full-stack Express REST endpoints, image compression pipelines, and structured civic dispatch APIs.',
+      color: '#818CF6',
+    },
+    {
+      id: 'arduino-iot',
+      name: 'Arduino Uno WiFi & IoT',
+      group: 'Hardware & IoT',
+      proficiency: 92,
+      summary:
+        'Microcontroller firmware interfacing motor drivers, ultrasonic sensors, IMU telemetry, and safety watchdogs.',
+      color: '#22D3EE',
+    },
+    {
+      id: 'c-programming',
+      name: 'C Programming',
+      group: 'Hardware & IoT',
+      proficiency: 88,
+      summary:
+        'Low-level embedded logic, memory discipline, pointers, and deterministic microcontroller routines.',
+      color: '#06B6D4',
     },
     {
       id: 'cpp',
       name: 'C++',
-      category: 'Languages & Data',
+      group: 'Hardware & IoT',
       proficiency: 89,
       summary:
-        'Object-oriented programming, data structures, algorithms, and Arduino firmware development.',
-      color: '#f472b6',
-      ring: 1,
+        'Object-oriented systems design, algorithms, data structures, and Arduino hardware libraries.',
+      color: '#3B82F6',
     },
     {
-      id: 'arduino-iot',
-      name: 'Arduino & IoT',
-      category: 'Hardware & IoT',
-      proficiency: 92,
-      summary:
-        'Arduino Uno WiFi, motor drivers, ultrasonic sensors, IMU telemetry, and hardware-to-web communication layers.',
-      color: '#06b6d4',
-      ring: 1,
-    },
-    {
-      id: 'typescript',
-      name: 'TypeScript & React',
-      category: 'Web & Mobile',
+      id: 'git-github',
+      name: 'Git, GitHub & Workers',
+      group: 'Tools & Craft',
       proficiency: 86,
       summary:
-        'Interactive web applications, dashboards, and accessible PWAs built across SENTINEL_1.0, Samajh-AI, and ASTRA-X.',
-      color: '#a78bfa',
-      ring: 2,
+        'Version control, Cloudflare Workers & Vercel production deployments, and clean open-source documentation.',
+      color: '#8B5CF6',
     },
     {
-      id: 'nodejs',
-      name: 'Node.js & Express',
-      category: 'Web & Mobile',
-      proficiency: 82,
+      id: 'quiz-tech-lead',
+      name: 'Event & Quiz Tech Lead',
+      group: 'Tools & Craft',
+      proficiency: 90,
       summary:
-        'REST APIs, file/image processing, and full-stack backend coordination as built in CleanStreet.',
-      color: '#c084fc',
-      ring: 2,
+        'Directing digital quiz rounds, scoring automation, and live execution at Medha Sandhani Quiz Organization.',
+      color: '#22D3EE',
     },
     {
-      id: 'kotlin',
-      name: 'Kotlin (Android)',
-      category: 'Web & Mobile',
-      proficiency: 78,
+      id: 'martial-discipline',
+      name: 'Martial Arts Discipline',
+      group: 'Tools & Craft',
+      proficiency: 91,
       summary:
-        'Android mobile application development for real-world community tools like SehatSaathi.',
-      color: '#fb7185',
-      ring: 2,
-    },
-    {
-      id: 'git',
-      name: 'Git & GitHub',
-      category: 'Languages & Data',
-      proficiency: 85,
-      summary:
-        'Version control, repository maintenance, open-source documentation, and collaborative workflows.',
-      color: '#2dd4bf',
-      ring: 2,
-    },
-    {
-      id: 'fastapi',
-      name: 'FastAPI & Telemetry',
-      category: 'Hardware & IoT',
-      proficiency: 83,
-      summary:
-        'Real-time REST/WebSocket telemetry pipelines bridging embedded hardware sensors to browser dashboards.',
-      color: '#e879f9',
-      ring: 2,
+        'Composure, endurance, and high-focus execution under pressure inspired by "Vir bhogya basundhara".',
+      color: '#60A5FA',
     },
   ] as SkillItem[],
 
@@ -268,6 +319,7 @@ export const portfolioConfig = {
       title: 'SENTINEL 1.0',
       category: 'AI & Web',
       year: '2026',
+      impact: 'Live on Cloudflare Workers · 13-rule explainable threat engine',
       description:
         'Explainable cybersecurity and network threat intelligence platform combining 13-rule static URL structural checks, a TF-IDF + Logistic Regression classifier, and SQLite scan history.',
       highlights: [
@@ -275,7 +327,7 @@ export const portfolioConfig = {
         'TF-IDF + Logistic Regression message classifier with SQLite scan history',
         'Deployed live on Cloudflare Workers with TypeScript and Python',
       ],
-      techStack: ['TypeScript', 'Python', 'SQLite', 'CSS'],
+      techStack: ['TypeScript', 'Python', 'SQLite', 'Cloudflare Workers'],
       visualKind: 'sentinel',
       liveDemoUrl: 'https://sentinel-1-0.shuvamjana1.workers.dev',
       githubUrl: 'https://github.com/shuvamjana1-ops/SENTINEL_1.0',
@@ -285,6 +337,7 @@ export const portfolioConfig = {
       title: 'ASTRA-X Rover Mission Control',
       category: 'IoT & Hardware',
       year: '2026',
+      impact: 'Arduino Uno WiFi rover + real-time Python FastAPI telemetry',
       description:
         'Planetary exploration rover control, telemetry, and safety monitoring platform bridging React + TypeScript dashboards, Python FastAPI, and Arduino Uno WiFi hardware.',
       highlights: [
@@ -297,10 +350,29 @@ export const portfolioConfig = {
       githubUrl: 'https://github.com/shuvamjana1-ops/ASTRA-X',
     },
     {
+      id: 'chai-khata',
+      title: 'ChaiKhata (चाय खाता)',
+      category: 'Mobile & Civic',
+      year: '2026',
+      impact: 'Live Hindi voice-powered Udhaar Khata PWA for Indian vendors',
+      description:
+        'Hindi voice-powered Udhaar Khata ledger and supplier order assistant PWA built for small Indian shopkeepers, kirana stores, and tea vendors.',
+      highlights: [
+        'Single-tap Hindi & Hinglish voice entry for hands-busy bookkeeping',
+        'Spoken Hindi confirmation and mobile-first Progressive Web App UX',
+        'Deployed live on Cloudflare Workers with Python & TypeScript PWA frontend',
+      ],
+      techStack: ['Python', 'TypeScript', 'PWA', 'Cloudflare Workers'],
+      visualKind: 'ledger',
+      liveDemoUrl: 'https://chai-khata.shuvamjana1.workers.dev',
+      githubUrl: 'https://github.com/shuvamjana1-ops/Chai_khata',
+    },
+    {
       id: 'sehat-sathi',
       title: 'SehatSaathi',
       category: 'Mobile & Civic',
       year: '2026',
+      impact: 'Native Kotlin Android app + web companion for elder care',
       description:
         'Android app and browser companion helping older adults living alone in India track daily blood sugar and blood pressure medicines while keeping family caregivers informed.',
       highlights: [
@@ -308,7 +380,7 @@ export const portfolioConfig = {
         'Designed for daily medication routines and caregiver peace of mind',
         'Published APK release and live GitHub Pages web preview',
       ],
-      techStack: ['Kotlin', 'JavaScript', 'TypeScript', 'HTML'],
+      techStack: ['Kotlin', 'TypeScript', 'JavaScript', 'Android'],
       visualKind: 'health',
       liveDemoUrl: 'https://shuvamjana1-ops.github.io/Sehat_SaThi/',
       githubUrl: 'https://github.com/shuvamjana1-ops/Sehat_SaThi',
@@ -318,6 +390,7 @@ export const portfolioConfig = {
       title: 'Samajh AI',
       category: 'AI & Web',
       year: '2026',
+      impact: 'Live English & Hindi legal/official paperwork explainer on Vercel',
       description:
         'Document comprehension tool that explains long legal agreements and official paperwork in plain English or Hindi (हिन्दी) with grounded Q&A.',
       highlights: [
@@ -325,33 +398,17 @@ export const portfolioConfig = {
         'Generates clear plain-language breakdowns and grounded document Q&A',
         'Built with React 19 and TypeScript, deployed live on Vercel',
       ],
-      techStack: ['TypeScript', 'React 19', 'CSS', 'Shell'],
+      techStack: ['TypeScript', 'React 19', 'CSS', 'Vercel'],
       visualKind: 'docs',
       liveDemoUrl: 'https://samajh-paperwork.vercel.app',
       githubUrl: 'https://github.com/shuvamjana1-ops/Samajh-AI',
-    },
-    {
-      id: 'chai-khata',
-      title: 'ChaiKhata (चाय खाता)',
-      category: 'Mobile & Civic',
-      year: '2026',
-      description:
-        'Hindi voice-powered Udhaar Khata ledger and supplier order assistant PWA built for small Indian shopkeepers, kirana stores, and tea vendors.',
-      highlights: [
-        'Single-tap Hindi & Hinglish voice entry for fast hands-busy bookkeeping',
-        'Spoken Hindi confirmation and mobile-first Progressive Web App UX',
-        'Python backend paired with TypeScript/JavaScript PWA frontend',
-      ],
-      techStack: ['Python', 'TypeScript', 'JavaScript', 'PWA'],
-      visualKind: 'ledger',
-      liveDemoUrl: 'https://chai-khata.shuvamjana1.workers.dev',
-      githubUrl: 'https://github.com/shuvamjana1-ops/Chai_khata',
     },
     {
       id: 'campuss-connect',
       title: 'CampussConnect',
       category: 'AI & Web',
       year: '2026',
+      impact: 'Structured campus collaboration backed by TypeScript & PLpgSQL',
       description:
         'Student communication platform designed to provide streamlined campus connectivity, updates, and structured collaboration channels.',
       highlights: [
@@ -367,21 +424,21 @@ export const portfolioConfig = {
       title: 'CleanStreet',
       category: 'Mobile & Civic',
       year: '2026',
+      impact: 'Full-stack civic waste dispatch with Express, SQLite & WCAG AA',
       description:
         'Full-stack civic waste tracking and management platform for reporting neighborhood waste issues, community upvoting, and coordinating municipal dispatch.',
       highlights: [
         'Express.js REST API backed by native SQLite database (cleanstreet.db)',
         'Automated Canvas image compressor (≤ 200 KB) and WCAG 2.2 AA accessibility',
       ],
-      techStack: ['JavaScript', 'Express.js', 'SQLite', 'Python'],
+      techStack: ['Express.js', 'SQLite', 'JavaScript', 'Python'],
       visualKind: 'civic',
       githubUrl: 'https://github.com/shuvamjana1-ops/cleanstreet',
     },
   ] as ProjectItem[],
 
   /**
-   * 6. CHRONOLOGICAL WORK, EDUCATION & DISCIPLINE TIMELINE
-   * Ordered from present (top) down to Class 10 foundation.
+   * 6. CHRONOLOGICAL EXPERIENCE, EDUCATION & DISCIPLINE TIMELINE
    */
   experience: [
     {
@@ -392,8 +449,11 @@ export const portfolioConfig = {
       location: 'West Bengal, India',
       category: 'Education',
       description:
-        'Currently in 1st Year B.Tech, developing full-stack web apps, Python backends, SQL databases, and Arduino/IoT hardware prototypes.',
-      focus: ['Python & SQL', 'C / C++', 'Engineering Foundations'],
+        'Pursuing 1st Year B.Tech while actively shipping full-stack web platforms, Python backends, SQL databases, and embedded Arduino/IoT builds.',
+      achievements: [
+        'Built and deployed 4 live web applications alongside 7 open-source GitHub repositories',
+        'Combining coursework in C, C++, Python, and SQL with real hardware telemetry prototypes',
+      ],
     },
     {
       id: 'exp-medha',
@@ -403,19 +463,25 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Work & Leadership',
       description:
-        'Leading technical systems, digital quiz workflows, scoring automation, and technology coordination for Medha Sandhani Quiz Organization events.',
-      focus: ['Technical Leadership', 'Quiz Systems', 'Event Tech'],
+        'Leading technical systems, digital quiz workflows, scoring automation, and live event technology for Medha Sandhani Quiz Organization.',
+      achievements: [
+        'Architected digital quiz management and rapid scoring workflows for competition rounds',
+        'Coordinated technical reliability and live stage presentation tooling across events',
+      ],
     },
     {
       id: 'exp-iot',
-      role: 'Arduino & IoT Project Developer',
+      role: 'Arduino & IoT Systems Developer',
       company: 'Independent Hardware & Embedded Lab',
       years: '2024 — Present',
       location: 'Contai, India',
       category: 'Work & Leadership',
       description:
-        'Designing Arduino-based and IoT prototypes combining microcontrollers (Arduino Uno WiFi), ultrasonic sensors, IMU modules, motor drivers, and live telemetry dashboards like ASTRA-X.',
-      focus: ['Arduino Uno WiFi', 'Sensors & Actuators', 'Telemetry Dashboards'],
+        'Engineering Arduino-based and IoT hardware prototypes linking microcontrollers, ultrasonic/IMU sensors, and motor drivers to live browser dashboards.',
+      achievements: [
+        'Engineered ASTRA-X rover firmware on Arduino Uno WiFi with FastAPI WebSocket telemetry',
+        'Implemented safety watchdog command framing and real-time sensor stream diagnostics',
+      ],
     },
     {
       id: 'exp-martial',
@@ -425,8 +491,11 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Discipline',
       description:
-        'Dedicated martial artist practicing composure, endurance, and focused execution—principles reflected in the motto "Vir bhogya basundhara" and carried directly into engineering.',
-      focus: ['Discipline', 'Resilience', 'Focus Under Pressure'],
+        'Dedicated martial artist practicing composure, endurance, and focused execution—principles embodied by "Vir bhogya basundhara".',
+      achievements: [
+        'Maintains daily physical training discipline alongside university engineering and leadership',
+        'Applies calm problem-solving and resilience to complex hardware/software debugging',
+      ],
     },
     {
       id: 'exp-class12',
@@ -436,8 +505,11 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Education',
       description:
-        'Completed Higher Secondary (Class 12) at Contai Model Institution while building early full-stack, Python, and IoT software projects.',
-      focus: ['Class 12 Graduate (2026)', 'Science & Computing', 'Contai Model Institution'],
+        'Completed Higher Secondary (Class 12) at Contai Model Institution while launching foundational Python, SQL, and IoT software projects.',
+      achievements: [
+        'Graduated Class 12 in 2026 from Contai Model Institution with strong computing focus',
+        'Started building real-world civic and hardware-integrated projects before entering university',
+      ],
     },
     {
       id: 'exp-class10',
@@ -447,8 +519,11 @@ export const portfolioConfig = {
       location: 'Contai, India',
       category: 'Education',
       description:
-        'Passed Class 10 Secondary Examination from Contai Model Institution, building strong mathematical and analytical fundamentals.',
-      focus: ['Class 10 Graduate', 'Mathematics & Science', 'Contai Model Institution'],
+        'Passed Class 10 Secondary Examination from Contai Model Institution, establishing strong mathematical, scientific, and analytical foundations.',
+      achievements: [
+        'Completed Class 10 schooling at Contai Model Institution in Contai, India',
+        'Built early curiosity in programming logic, electronics, and quiz competitions',
+      ],
     },
   ] as ExperienceItem[],
 };

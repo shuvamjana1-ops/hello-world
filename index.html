@@ -3,26 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SHUVAM JANA — Interactive 3D Portfolio</title>
+    <script>
+      window.addEventListener(
+        'error',
+        function (event) {
+          var src = (event && (event.filename || (event.error && event.error.stack))) || '';
+          if (typeof src === 'string' && /^(chrome|moz|safari-web)-extension:\/\//i.test(src) || (typeof src === 'string' && src.indexOf('chrome-extension://') !== -1)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+    </script>
+    <title>SHUVAM JANA — 3D Interactive Portfolio</title>
     <meta
       name="description"
-      content="Futuristic interactive 3D personal portfolio of Shuvam Jana, B.Tech student based in Contai, India. Vir bhogya basundhara."
+      content="Cinematic 3D interactive portfolio of Shuvam Jana — B.Tech 1st Year at JIS University, Tech Lead at Medha Sandhani Quiz Organization, Arduino & IoT builder, and Martial Artist based in Contai, India."
     />
-    <meta property="og:title" content="SHUVAM JANA — Interactive 3D Portfolio" />
+    <meta property="og:title" content="SHUVAM JANA — 3D Interactive Portfolio" />
     <meta
       property="og:description"
-      content="Futuristic interactive 3D personal portfolio of Shuvam Jana, B.Tech student based in Contai, India."
+      content="Cinematic 3D scroll journey showcasing real GitHub projects, embedded Arduino/IoT systems, and engineering trajectory of Shuvam Jana."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#040714] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+  <body class="bg-[#05070F] text-slate-100 antialiased selection:bg-cyan-400/25 selection:text-cyan-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

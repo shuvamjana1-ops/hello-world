@@ -1,118 +1,144 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
+import { portfolioConfig } from '../config/portfolio.config';
 import {
-  computeFibonacciSpherePoints,
+  buildResumePlainText,
   computeScrollSectionState,
+  computeSectionParticleState,
   filterProjectsByCategory,
   filterTimelineByType,
-  getParticleBudget,
-  interpolateCameraWaypoint,
+  getSceneBudget,
+  groupSkillsByCategory,
+  interpolateCameraSpline,
+  SECTION_WAYPOINTS,
   validateContactForm,
 } from './portfolioLogic';
-import { portfolioConfig } from '../config/portfolio.config';
 
-test('computeScrollSectionState identifies active section and clamped progress', () => {
+test('interpolateCameraSpline flies smoothly along all 6 waypoints and pulls back at Contact', () => {
+  const start = interpolateCameraSpline(0);
+  const mid = interpolateCameraSpline(0.5);
+  const end = interpolateCameraSpline(1);
+
+  assert.deepEqual(start.position, SECTION_WAYPOINTS[0].position);
+  assert.deepEqual(end.position, SECTION_WAYPOINTS[SECTION_WAYPOINTS.length - 1].position);
+  assert.ok(start.position[1] > mid.position[1]);
+  assert.ok(mid.position[1] > end.position[1]);
+  // Dramatic pull-back at Contact finale
+  assert.ok(end.position[2] > start.position[2] + 2);
+});
+
+test('computeScrollSectionState calculates active section index and percentage', () => {
   const sections = [
     { id: 'hero', top: 0 },
     { id: 'about', top: 900 },
     { id: 'skills', top: 1800 },
-    { id: 'contact', top: 2700 },
+    { id: 'projects', top: 2700 },
   ];
-
-  const atTop = computeScrollSectionState(0, sections, 2700, 900);
-  assert.equal(atTop.activeId, 'hero');
-  assert.equal(atTop.progress, 0);
-
-  const midAbout = computeScrollSectionState(750, sections, 2700, 900);
-  assert.equal(midAbout.activeId, 'about');
-  assert.ok(midAbout.progress > 0.25 && midAbout.progress < 0.3);
-
-  const pastBottom = computeScrollSectionState(3200, sections, 2700, 900);
-  assert.equal(pastBottom.activeId, 'contact');
-  assert.equal(pastBottom.progress, 1);
+  const state = computeScrollSectionState(1550, sections, 3100, 900);
+  assert.equal(state.activeId, 'skills');
+  assert.equal(state.activeIndex, 2);
+  assert.equal(state.percent, 50);
 });
 
-test('interpolateCameraWaypoint smoothly descends through vertical 3D zones', () => {
-  const start = interpolateCameraWaypoint(0);
-  assert.deepEqual(start.position, [0.3, 0.3, 8.2]);
-
-  const end = interpolateCameraWaypoint(1);
-  assert.deepEqual(end.position, [0.0, -28.0, 6.8]);
-
-  const mid = interpolateCameraWaypoint(0.5);
-  assert.ok(mid.position[1] < -10 && mid.position[1] > -20);
+test('groupSkillsByCategory organizes all skills into the 4 glass cards', () => {
+  const grouped = groupSkillsByCategory(
+    portfolioConfig.skills,
+    portfolioConfig.skillGroups
+  );
+  assert.equal(Object.keys(grouped).length, 4);
+  assert.ok(grouped['Frontend'].length >= 2);
+  assert.ok(grouped['Backend'].length >= 2);
+  assert.ok(grouped['Hardware & IoT'].length >= 2);
+  assert.ok(grouped['Tools & Craft'].length >= 2);
 });
 
-test('computeFibonacciSpherePoints places nodes on exact sphere radius', () => {
-  const radius = 2.4;
-  const pts = computeFibonacciSpherePoints(10, radius);
-  assert.equal(pts.length, 10);
+test('filterProjectsByCategory and filterTimelineByType filter accurately', () => {
+  const iot = filterProjectsByCategory(portfolioConfig.projects, 'IoT & Hardware');
+  assert.equal(iot.length, 1);
+  assert.equal(iot[0].id, 'astra-x');
 
-  for (const [x, y, z] of pts) {
-    const dist = Math.hypot(x, y, z);
-    assert.ok(Math.abs(dist - radius) < 0.01, `Expected radius ${radius}, got ${dist}`);
-  }
+  const edu = filterTimelineByType(portfolioConfig.experience, 'Education');
+  assert.equal(edu.length, 3);
+  const disc = filterTimelineByType(portfolioConfig.experience, 'Discipline');
+  assert.equal(disc.length, 1);
 });
 
-test('validateContactForm rejects empty/invalid inputs and accepts valid data', () => {
-  const empty = validateContactForm({ name: '', email: 'bad', message: 'hi' });
-  assert.equal(empty.valid, false);
-  assert.ok(empty.errors.name);
-  assert.ok(empty.errors.email);
-  assert.ok(empty.errors.message);
-
-  const valid = validateContactForm({
-    name: 'Shuvam Jana',
-    email: 'shuvamjana1@gmail.com',
-    message: 'Interested in collaborating on an Arduino IoT project.',
-  });
-  assert.equal(valid.valid, true);
-  assert.deepEqual(valid.errors, {});
+test('validateContactForm rejects invalid entries and accepts valid input', () => {
+  assert.equal(
+    validateContactForm({ name: 'A', email: 'invalid', message: 'hi' }).valid,
+    false
+  );
+  assert.equal(
+    validateContactForm({
+      name: 'Shuvam Jana',
+      email: 'shuvamjana1@gmail.com',
+      message: 'Let us collaborate on an Arduino IoT telemetry project.',
+    }).valid,
+    true
+  );
 });
 
-test('filterProjectsByCategory filters accurately', () => {
-  const all = filterProjectsByCategory(portfolioConfig.projects, 'All');
-  assert.equal(all.length, portfolioConfig.projects.length);
-
-  const aiWeb = filterProjectsByCategory(portfolioConfig.projects, 'AI & Web');
-  assert.ok(aiWeb.length > 0);
-  assert.ok(aiWeb.every((p) => p.category === 'AI & Web'));
-});
-
-test('filterTimelineByType separates Education, Work & Leadership, and Discipline', () => {
-  const all = filterTimelineByType(portfolioConfig.experience, 'All');
-  assert.equal(all.length, 6);
-
-  const education = filterTimelineByType(portfolioConfig.experience, 'Education');
-  assert.equal(education.length, 3);
-  assert.ok(education.some((item) => item.company === 'Contai Model Institution'));
-  assert.ok(education.some((item) => item.company === 'JIS University'));
-
-  const discipline = filterTimelineByType(portfolioConfig.experience, 'Discipline');
-  assert.equal(discipline.length, 1);
-  assert.equal(discipline[0].role, 'Martial Artist');
-});
-
-test('getParticleBudget scales down for mobile and reduced motion', () => {
-  const desktop = getParticleBudget({
+test('getSceneBudget scales down shards, particles, and stars for mobile & reduced motion', () => {
+  const desktop = getSceneBudget({
     isMobile: false,
     prefersReducedMotion: false,
-    desktopParticles: 380,
-    mobileParticles: 120,
-    desktopStars: 820,
-    mobileStars: 220,
+    desktopShards: 44,
+    mobileShards: 18,
+    desktopParticles: 340,
+    mobileParticles: 110,
+    desktopStars: 640,
+    mobileStars: 180,
   });
-  const mobileReduced = getParticleBudget({
+  const mobileReduced = getSceneBudget({
     isMobile: true,
     prefersReducedMotion: true,
-    desktopParticles: 380,
-    mobileParticles: 120,
-    desktopStars: 820,
-    mobileStars: 220,
+    desktopShards: 44,
+    mobileShards: 18,
+    desktopParticles: 340,
+    mobileParticles: 110,
+    desktopStars: 640,
+    mobileStars: 180,
+  });
+  assert.ok(mobileReduced.shards < desktop.shards);
+  assert.ok(mobileReduced.particles < desktop.particles);
+  assert.ok(mobileReduced.stars < desktop.stars);
+});
+
+test('buildResumePlainText contains authentic user details and real GitHub links', () => {
+  const resume = buildResumePlainText(portfolioConfig);
+  assert.ok(resume.includes('SHUVAM JANA'));
+  assert.ok(resume.includes('JIS University'));
+  assert.ok(resume.includes('Contai Model Institution'));
+  assert.ok(resume.includes('Medha Sandhani Quiz Organization'));
+  assert.ok(resume.includes('https://chai-khata.shuvamjana1.workers.dev'));
+});
+
+test('computeSectionParticleState shifts color, intensity, opacity, and parallax per section and scroll progress', () => {
+  const aboutQuiet = computeSectionParticleState({
+    activeIndex: 1,
+    scrollProgress: 0.2,
+    scrollVelocity: 0,
+    sections: portfolioConfig.sections,
+  });
+  const projectsScrolling = computeSectionParticleState({
+    activeIndex: 3,
+    scrollProgress: 0.65,
+    scrollVelocity: 0.6,
+    sections: portfolioConfig.sections,
+  });
+  const contactFinale = computeSectionParticleState({
+    activeIndex: 5,
+    scrollProgress: 1,
+    scrollVelocity: 0,
+    sections: portfolioConfig.sections,
   });
 
-  assert.equal(desktop.particles, 380);
-  assert.equal(desktop.stars, 820);
-  assert.equal(mobileReduced.particles, 60);
-  assert.equal(mobileReduced.stars, 110);
+  assert.equal(aboutQuiet.primaryColor, portfolioConfig.sections[1].lightColor);
+  assert.equal(projectsScrolling.primaryColor, portfolioConfig.sections[3].lightColor);
+  assert.equal(contactFinale.primaryColor, portfolioConfig.sections[5].lightColor);
+  assert.ok(projectsScrolling.intensity > aboutQuiet.intensity);
+  assert.ok(projectsScrolling.streamOpacity > aboutQuiet.streamOpacity);
+  assert.ok(projectsScrolling.swirlSpeed > aboutQuiet.swirlSpeed);
+  assert.ok(contactFinale.parallaxY > projectsScrolling.parallaxY);
+  assert.ok(projectsScrolling.parallaxY > aboutQuiet.parallaxY);
 });

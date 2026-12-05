@@ -1,107 +1,123 @@
 import React, { useRef, useState } from 'react';
 
-export type MagneticButtonVariant = 'primary' | 'secondary' | 'subtle';
-export type MagneticButtonSize = 'sm' | 'md' | 'lg';
+type MagneticVariant = 'primary' | 'glass' | 'subtle';
 
-interface MagneticButtonProps {
+interface BaseProps {
   children: React.ReactNode;
-  variant?: MagneticButtonVariant;
-  size?: MagneticButtonSize;
-  href?: string;
-  external?: boolean;
-  onClick?: (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
-  type?: 'button' | 'submit' | 'reset';
-  ariaLabel?: string;
+  variant?: MagneticVariant;
   className?: string;
-  prefersReducedMotion?: boolean;
+  strength?: number;
+  ariaLabel?: string;
+  testId?: string;
 }
 
-const SIZE_CLASSES: Record<MagneticButtonSize, string> = {
-  sm: 'px-3.5 py-2 text-xs gap-1.5',
-  md: 'px-5 py-2.5 text-sm gap-2',
-  lg: 'px-6 py-3.5 text-sm sm:text-[15px] gap-2.5',
-};
+interface AnchorProps extends BaseProps {
+  href: string;
+  download?: string | boolean;
+  target?: string;
+  rel?: string;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+  type?: never;
+  disabled?: never;
+}
 
-const VARIANT_CLASSES: Record<MagneticButtonVariant, string> = {
+interface ButtonProps extends BaseProps {
+  href?: undefined;
+  download?: never;
+  target?: never;
+  rel?: never;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+}
+
+export type MagneticButtonProps = AnchorProps | ButtonProps;
+
+const VARIANT_CLASSES: Record<MagneticVariant, string> = {
   primary:
-    'cta-sheen bg-cyan-300 text-[#050814] font-semibold border border-cyan-200/90 shadow-[0_10px_28px_-8px_rgba(34,211,238,0.5),inset_0_1px_0_rgba(255,255,255,0.75)] hover:bg-cyan-200 hover:shadow-[0_14px_34px_-8px_rgba(34,211,238,0.68),inset_0_1px_0_rgba(255,255,255,0.9)] active:scale-[0.98]',
-  secondary:
-    'cta-sheen bg-[#0b1329]/90 text-slate-100 font-medium border border-slate-500/45 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-cyan-300/75 hover:bg-[#101c3a] hover:text-white active:scale-[0.98]',
+    'bg-gradient-to-r from-[#22D3EE] via-[#38BDF8] to-[#8B5CF6] text-[#05070F] font-semibold shadow-[0_12px_36px_-10px_rgba(34,211,238,0.55)] hover:shadow-[0_18px_46px_-8px_rgba(34,211,238,0.72)]',
+  glass:
+    'glass-panel text-slate-100 hover:text-white hover:shadow-[0_16px_42px_-12px_rgba(139,92,246,0.45)]',
   subtle:
-    'bg-[#070d20]/85 text-slate-200 font-medium border border-slate-700/80 hover:border-cyan-400/60 hover:bg-[#0c1530] hover:text-white active:scale-[0.98]',
+    'border border-white/15 bg-white/[0.04] text-slate-200 hover:border-cyan-400/50 hover:bg-white/[0.08] hover:text-white',
 };
 
-export const MagneticButton: React.FC<MagneticButtonProps> = ({
-  children,
-  variant = 'primary',
-  size = 'md',
-  href,
-  external = false,
-  onClick,
-  type = 'button',
-  ariaLabel,
-  className = '',
-  prefersReducedMotion = false,
-}) => {
-  const elementRef = useRef<HTMLElement | null>(null);
+/**
+ * Magnetic hover glass CTA button with compositor-only sheen beam.
+ */
+export const MagneticButton: React.FC<MagneticButtonProps> = (props) => {
+  const {
+    children,
+    variant = 'glass',
+    className = '',
+    strength = 0.22,
+    ariaLabel,
+    testId,
+  } = props;
+
+  const ref = useRef<HTMLElement | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse' || !elementRef.current) {
-      return;
-    }
-    const rect = elementRef.current.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width - 0.5;
-    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
     setOffset({
-      x: Number((relX * 8).toFixed(2)),
-      y: Number((relY * 6).toFixed(2)),
+      x: Math.max(-10, Math.min(10, dx)),
+      y: Math.max(-8, Math.min(8, dy)),
     });
   };
 
-  const handlePointerLeave = () => {
-    if (offset.x !== 0 || offset.y !== 0) {
-      setOffset({ x: 0, y: 0 });
-    }
+  const handleMouseLeave = () => {
+    setOffset({ x: 0, y: 0 });
   };
 
-  const baseClasses = `group relative inline-flex items-center justify-center rounded-xl overflow-hidden tracking-wide transition-[background-color,border-color,color,box-shadow,transform] duration-200 cursor-pointer whitespace-nowrap shrink-0 select-none ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`;
+  const sharedClasses = [
+    'cta-sheen group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-xl px-6 py-3.5 text-sm tracking-wide transition-[transform,box-shadow,color,border-color,background-color] duration-200 will-change-transform select-none cursor-pointer',
+    VARIANT_CLASSES[variant],
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-  const magneticStyle: React.CSSProperties | undefined = prefersReducedMotion
-    ? undefined
-    : {
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-      };
+  const transformStyle: React.CSSProperties = {
+    transform: `translate3d(${offset.x.toFixed(1)}px, ${offset.y.toFixed(1)}px, 0)`,
+  };
 
-  const content = (
+  const innerContent = (
     <>
       <span
         aria-hidden="true"
         className="cta-sheen-beam pointer-events-none absolute inset-0"
       />
-      <span className="relative z-10 inline-flex items-center justify-center gap-2">
+      <span className="relative z-10 inline-flex items-center gap-2">
         {children}
       </span>
     </>
   );
 
-  if (href) {
+  if (typeof props.href === 'string') {
     return (
       <a
         ref={(node) => {
-          elementRef.current = node;
+          ref.current = node;
         }}
-        href={href}
-        target={external ? '_blank' : undefined}
-        rel={external ? 'noopener noreferrer' : undefined}
+        href={props.href}
+        download={props.download}
+        target={props.target}
+        rel={props.rel}
+        onClick={props.onClick}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={transformStyle}
         aria-label={ariaLabel}
-        onClick={onClick}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        style={magneticStyle}
-        className={baseClasses}
+        data-testid={testId}
+        className={sharedClasses}
       >
-        {content}
+        {innerContent}
       </a>
     );
   }
@@ -109,17 +125,19 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   return (
     <button
       ref={(node) => {
-        elementRef.current = node;
+        ref.current = node;
       }}
-      type={type}
+      type={props.type ?? 'button'}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={transformStyle}
       aria-label={ariaLabel}
-      onClick={onClick}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={magneticStyle}
-      className={baseClasses}
+      data-testid={testId}
+      className={`${sharedClasses} disabled:cursor-not-allowed disabled:opacity-50`}
     >
-      {content}
+      {innerContent}
     </button>
   );
 };

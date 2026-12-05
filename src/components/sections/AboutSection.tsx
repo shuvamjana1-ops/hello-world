@@ -1,166 +1,239 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Code2, Cpu, MapPin, Shield } from 'lucide-react';
+import { Award, Cpu, GraduationCap, Shield } from 'lucide-react';
 import { portfolioConfig, type StatCounter } from '../../config/portfolio.config';
+import { GlassCard } from '../ui/GlassCard';
 
 interface AboutSectionProps {
-  prefersReducedMotion: boolean;
+  reducedMotion: boolean;
 }
 
-const PILLAR_ICONS = [Cpu, Code2, Shield];
-
-const AnimatedCounterCard: React.FC<{
-  stat: StatCounter;
-  prefersReducedMotion: boolean;
-}> = ({ stat, prefersReducedMotion }) => {
+const AnimatedStat: React.FC<{ stat: StatCounter; reducedMotion: boolean }> = ({
+  stat,
+  reducedMotion,
+}) => {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const inView = useInView(ref, { once: true, margin: '-60px' });
+  // Avoid awkward 0 -> 2026 count-up for calendar years
   const isYear = stat.value >= 1900;
-  const [count, setCount] = useState(
-    prefersReducedMotion || isYear ? stat.value : 0
+  const [displayValue, setDisplayValue] = useState(
+    isYear || reducedMotion ? stat.value : 0
   );
 
   useEffect(() => {
-    if (!isInView) return;
-    if (prefersReducedMotion || isYear) {
-      setCount(stat.value);
+    if (!inView || isYear || reducedMotion) {
+      if (inView) setDisplayValue(stat.value);
       return;
     }
 
-    const duration = 550;
-    const startTime = performance.now();
-    let frameId = 0;
+    let frame = 0;
+    const start = performance.now();
+    const duration = 900;
 
     const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(eased * stat.value));
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(tick);
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayValue(Math.max(1, Math.round(eased * stat.value)));
+      if (t < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
+        setDisplayValue(stat.value);
       }
     };
 
-    frameId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [isInView, prefersReducedMotion, isYear, stat.value]);
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [inView, isYear, reducedMotion, stat.value]);
 
   return (
     <div
       ref={ref}
-      className="hud-glass rounded-xl p-5 hud-brackets flex flex-col justify-between"
+      className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-4"
     >
-      <div className="font-display font-mono-tabular text-3xl sm:text-4xl font-bold text-white">
-        {count}
-        <span className="text-cyan-300">{stat.suffix}</span>
+      <div className="font-display font-mono-tabular text-2xl font-bold text-white sm:text-3xl">
+        <span className="bg-gradient-to-r from-cyan-200 to-violet-300 bg-clip-text text-transparent">
+          {displayValue}
+          {stat.suffix}
+        </span>
       </div>
-      <div className="mt-2 text-xs sm:text-sm font-medium text-slate-400">
-        {stat.label}
-      </div>
+      <div className="mt-1 text-xs text-slate-400">{stat.label}</div>
     </div>
   );
 };
 
-export const AboutSection: React.FC<AboutSectionProps> = ({
-  prefersReducedMotion,
-}) => {
+/**
+ * Section 02 — About
+ * Glass panel with authentic biography, interactive dual portrait showcase,
+ * and animated stat counters beside the scroll-rotating 3D glass torus.
+ */
+export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => {
+  const { profile } = portfolioConfig;
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const activePhoto = profile.photos[activePhotoIndex] ?? profile.photos[0];
+
+  const highlights = [
+    {
+      icon: GraduationCap,
+      title: 'JIS University & Contai Model Institution',
+      detail: 'Class 10 (2024) & Class 12 (2024–2026) pass out; now B.Tech 1st Year.',
+    },
+    {
+      icon: Award,
+      title: 'Medha Sandhani Quiz Organization',
+      detail: 'Serving as Tech Lead overseeing digital rounds and scoring infrastructure.',
+    },
+    {
+      icon: Cpu,
+      title: 'Arduino, IoT & Multi-Language Builder',
+      detail: 'Hands-on with Python, SQL, C, C++, TypeScript, and Arduino Uno WiFi.',
+    },
+    {
+      icon: Shield,
+      title: 'Martial Artist Mindset',
+      detail: 'Guided by "Vir bhogya basundhara" — composure and execution under pressure.',
+    },
+  ];
+
   return (
     <section
       id="about"
-      className="relative z-10 py-24 px-6 mx-auto max-w-6xl"
+      data-testid="section-about"
+      className="relative px-5 py-24 sm:px-8 sm:py-32 lg:px-12"
     >
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.18 }}
-        transition={{ duration: 0.5 }}
-        className="space-y-10"
-      >
-        <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-[0.2em] text-cyan-300 uppercase">
-            01. Profile &amp; Craft
+      <div className="mx-auto max-w-6xl">
+        {/* Section Header */}
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-10 max-w-2xl"
+        >
+          <p className="font-mono-tabular text-xs tracking-[0.22em] text-cyan-300 uppercase">
+            02 // ABOUT ME
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-            About Me
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Engineering with discipline, from microcontrollers to production web apps.
           </h2>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-          {/* Editorial Narrative Card */}
-          <div className="lg:col-span-7 hud-glass hud-brackets rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-                <MapPin className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-                <span>{portfolioConfig.profile.location}</span>
-                <span aria-hidden="true" className="text-slate-600">
-                  ·
-                </span>
-                <span className="text-cyan-300">{portfolioConfig.profile.role}</span>
+        <div className="grid items-start gap-8 lg:grid-cols-12">
+          {/* Main Biography & Stats Glass Panel */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 24, filter: 'blur(6px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
+            <GlassCard brackets className="p-6 sm:p-8">
+              <p className="text-base leading-relaxed font-medium text-slate-100 sm:text-lg">
+                {profile.aboutLead}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+                {profile.aboutBody}
+              </p>
+
+              {/* Animated Counters */}
+              <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {profile.stats.map((stat) => (
+                  <AnimatedStat
+                    key={stat.id}
+                    stat={stat}
+                    reducedMotion={reducedMotion}
+                  />
+                ))}
               </div>
 
-              <p className="text-lg sm:text-xl font-medium text-white leading-relaxed">
-                {portfolioConfig.profile.aboutLead}
-              </p>
-
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                {portfolioConfig.profile.aboutBody}
-              </p>
-            </div>
-
-            <div className="pt-4 border-t border-slate-700/60 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-slate-400">
-              <span>Python &amp; SQL</span>
-              <span aria-hidden="true" className="text-slate-600">
-                ·
-              </span>
-              <span>C &amp; C++</span>
-              <span aria-hidden="true" className="text-slate-600">
-                ·
-              </span>
-              <span>Arduino &amp; IoT Systems</span>
-              <span aria-hidden="true" className="text-slate-600">
-                ·
-              </span>
-              <span>Martial Artist</span>
-            </div>
-          </div>
-
-          {/* 3 Architectural Focus Pillars */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            {portfolioConfig.profile.pillars.map((pillar, index) => {
-              const Icon = PILLAR_ICONS[index % PILLAR_ICONS.length];
-              return (
-                <div
-                  key={pillar.title}
-                  className="hud-glass rounded-xl p-5 flex items-start gap-4 hover:border-cyan-400/40 transition-colors"
-                >
-                  <div className="w-10 h-10 rounded-lg border border-slate-600/60 bg-[#070d20] flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4 text-cyan-300" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="font-display text-sm font-bold text-white tracking-wide">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                      {pillar.detail}
+              {/* Structured Core Pillars */}
+              <div className="mt-7 grid gap-3 sm:grid-cols-2">
+                {highlights.map(({ icon: Icon, title, detail }) => (
+                  <div
+                    key={title}
+                    className="rounded-xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:border-cyan-400/35"
+                  >
+                    <div className="flex items-center gap-2.5 text-cyan-300">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <h3 className="font-heading text-sm font-semibold text-white">
+                        {title}
+                      </h3>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                      {detail}
                     </p>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                ))}
+              </div>
+            </GlassCard>
+          </motion.div>
 
-        {/* 4 Tabular Counter Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {portfolioConfig.profile.stats.map((stat) => (
-            <AnimatedCounterCard
-              key={stat.id}
-              stat={stat}
-              prefersReducedMotion={prefersReducedMotion}
-            />
-          ))}
+          {/* Interactive Portrait Glass Frame */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 28, filter: 'blur(6px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5"
+          >
+            <GlassCard brackets className="overflow-hidden p-4 sm:p-5">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/15 bg-[#080D1C]">
+                <img
+                  src={activePhoto.url}
+                  alt={activePhoto.caption}
+                  className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-[1.03]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070F] via-[#05070F]/60 to-transparent"
+                />
+                <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="font-heading text-xs font-semibold text-white">
+                      {profile.name}
+                    </p>
+                    <p className="font-mono-tabular text-[11px] text-cyan-200/90">
+                      {activePhoto.caption}
+                    </p>
+                  </div>
+                  <span className="rounded-md border border-cyan-300/35 bg-[#05070F]/75 px-2 py-0.5 font-mono-tabular text-[10px] text-cyan-300">
+                    {activePhotoIndex + 1}/{profile.photos.length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Dual Portrait Switcher */}
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <div className="flex gap-2">
+                  {profile.photos.map((photo, idx) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      onClick={() => setActivePhotoIndex(idx)}
+                      aria-label={`View portrait ${idx + 1}: ${photo.caption}`}
+                      aria-pressed={activePhotoIndex === idx}
+                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors cursor-pointer ${
+                        activePhotoIndex === idx
+                          ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-100'
+                          : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-white/30'
+                      }`}
+                    >
+                      <img
+                        src={photo.url}
+                        alt=""
+                        className="h-5 w-5 rounded object-cover object-top"
+                      />
+                      <span>Photo {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+                <span className="font-mono-tabular text-[10px] tracking-widest text-slate-400 uppercase">
+                  {profile.motto}
+                </span>
+              </div>
+            </GlassCard>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

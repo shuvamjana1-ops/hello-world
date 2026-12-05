@@ -1,4 +1,9 @@
-import type { ExperienceItem, ProjectItem } from '../config/portfolio.config';
+import type {
+  ExperienceItem,
+  ProjectItem,
+  SkillGroupName,
+  SkillItem,
+} from '../config/portfolio.config';
 
 export interface CameraWaypoint {
   id: string;
@@ -6,124 +11,164 @@ export interface CameraWaypoint {
   target: [number, number, number];
 }
 
+/**
+ * 6 cinematic spline camera waypoints through the 3D glass-and-crystal corridor.
+ * Notice the final Contact moment pulls back dramatically (z = 11.4) for a wide finale.
+ */
 export const SECTION_WAYPOINTS: CameraWaypoint[] = [
-  { id: 'hero', position: [0.3, 0.3, 8.2], target: [0.1, 0, 0] },
-  { id: 'about', position: [-2.1, -5.2, 7.2], target: [0.4, -5.4, 0] },
-  { id: 'skills', position: [2.0, -11.0, 7.6], target: [-0.3, -11.2, 0] },
-  { id: 'projects', position: [-1.8, -16.8, 7.8], target: [0.5, -17.0, 0] },
-  { id: 'experience', position: [1.9, -22.6, 7.4], target: [-0.4, -22.8, 0] },
-  { id: 'contact', position: [0.0, -28.0, 6.8], target: [0, -28.2, 0] },
+  { id: 'hero', position: [0.4, 0.35, 8.2], target: [0.2, 0.05, 0] },
+  { id: 'about', position: [-2.6, -6.2, 7.6], target: [0.6, -6.5, -1.2] },
+  { id: 'skills', position: [2.7, -12.8, 7.8], target: [-0.5, -13.0, -1.5] },
+  { id: 'projects', position: [-2.2, -19.4, 8.2], target: [0.5, -19.6, -1.4] },
+  { id: 'experience', position: [2.3, -25.8, 7.8], target: [-0.4, -26.0, -1.4] },
+  { id: 'contact', position: [0.0, -31.2, 11.6], target: [0, -32.2, -2.5] },
 ];
 
 export interface InterpolatedCamera {
   position: [number, number, number];
   target: [number, number, number];
+  segmentIndex: number;
 }
 
 /**
- * Computes active section ID and normalized overall scroll progress [0..1]
- * given the current scrollY offset and ordered section vertical positions.
+ * Catmull-Rom 1D spline interpolation for silky camera flight along waypoints.
+ */
+function catmullRom1D(p0: number, p1: number, p2: number, p3: number, t: number): number {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (
+    0.5 *
+    (2 * p1 +
+      (-p0 + p2) * t +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+      (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+  );
+}
+
+/**
+ * Evaluates a smooth Catmull-Rom spline across SECTION_WAYPOINTS for scroll progress [0..1].
+ */
+export function interpolateCameraSpline(
+  progress: number,
+  waypoints: CameraWaypoint[] = SECTION_WAYPOINTS
+): InterpolatedCamera {
+  if (waypoints.length === 0) {
+    return { position: [0, 0, 8], target: [0, 0, 0], segmentIndex: 0 };
+  }
+  if (waypoints.length === 1) {
+    return {
+      position: [...waypoints[0].position],
+      target: [...waypoints[0].target],
+      segmentIndex: 0,
+    };
+  }
+
+  const clamped = Math.min(1, Math.max(0, progress));
+  if (clamped <= 0) {
+    return {
+      position: [...waypoints[0].position],
+      target: [...waypoints[0].target],
+      segmentIndex: 0,
+    };
+  }
+  if (clamped >= 1) {
+    const last = waypoints[waypoints.length - 1];
+    return {
+      position: [...last.position],
+      target: [...last.target],
+      segmentIndex: waypoints.length - 1,
+    };
+  }
+
+  const scaled = clamped * (waypoints.length - 1);
+  const idx = Math.min(waypoints.length - 2, Math.floor(scaled));
+  const localT = scaled - idx;
+
+  const w0 = waypoints[Math.max(0, idx - 1)];
+  const w1 = waypoints[idx];
+  const w2 = waypoints[idx + 1];
+  const w3 = waypoints[Math.min(waypoints.length - 1, idx + 2)];
+
+  return {
+    position: [
+      catmullRom1D(w0.position[0], w1.position[0], w2.position[0], w3.position[0], localT),
+      catmullRom1D(w0.position[1], w1.position[1], w2.position[1], w3.position[1], localT),
+      catmullRom1D(w0.position[2], w1.position[2], w2.position[2], w3.position[2], localT),
+    ],
+    target: [
+      catmullRom1D(w0.target[0], w1.target[0], w2.target[0], w3.target[0], localT),
+      catmullRom1D(w0.target[1], w1.target[1], w2.target[1], w3.target[1], localT),
+      catmullRom1D(w0.target[2], w1.target[2], w2.target[2], w3.target[2], localT),
+    ],
+    segmentIndex: Math.round(scaled),
+  };
+}
+
+/**
+ * Computes active section ID, section index, and normalized scroll progress [0..1].
  */
 export function computeScrollSectionState(
   scrollY: number,
   sections: Array<{ id: string; top: number }>,
   maxScroll: number,
   viewportHeight: number
-): { activeId: string; progress: number } {
+): { activeId: string; activeIndex: number; progress: number; percent: number } {
   if (sections.length === 0) {
-    return { activeId: 'hero', progress: 0 };
+    return { activeId: 'hero', activeIndex: 0, progress: 0, percent: 0 };
   }
 
-  const probe = scrollY + viewportHeight * 0.35;
+  const probe = scrollY + viewportHeight * 0.36;
   let activeId = sections[0].id;
+  let activeIndex = 0;
 
-  for (const section of sections) {
+  sections.forEach((section, idx) => {
     if (probe >= section.top) {
       activeId = section.id;
+      activeIndex = idx;
     }
-  }
+  });
 
   const safeMax = Math.max(1, maxScroll);
   const progress = Math.min(1, Math.max(0, scrollY / safeMax));
+  const percent = Math.round(progress * 100);
 
-  return { activeId, progress };
+  return { activeId, activeIndex, progress, percent };
 }
 
 /**
- * Smoothly interpolates camera position and lookAt target across ordered
- * section waypoints for scroll-driven 3D camera choreography.
+ * Groups skills by their category card name preserving order.
  */
-export function interpolateCameraWaypoint(
-  progress: number,
-  waypoints: CameraWaypoint[] = SECTION_WAYPOINTS
-): InterpolatedCamera {
-  if (waypoints.length === 0) {
-    return { position: [0, 0, 7.5], target: [0, 0, 0] };
+export function groupSkillsByCategory(
+  skills: SkillItem[],
+  groups: SkillGroupName[]
+): Record<SkillGroupName, SkillItem[]> {
+  const result = {} as Record<SkillGroupName, SkillItem[]>;
+  for (const group of groups) {
+    result[group] = skills.filter((s) => s.group === group);
   }
-  if (waypoints.length === 1) {
-    return { position: waypoints[0].position, target: waypoints[0].target };
-  }
-
-  const clamped = Math.min(1, Math.max(0, progress));
-  if (clamped <= 0) {
-    return { position: [...waypoints[0].position], target: [...waypoints[0].target] };
-  }
-  if (clamped >= 1) {
-    const last = waypoints[waypoints.length - 1];
-    return { position: [...last.position], target: [...last.target] };
-  }
-  const scaled = clamped * (waypoints.length - 1);
-  const index = Math.min(waypoints.length - 2, Math.floor(scaled));
-  const localT = scaled - index;
-  // Smoothstep easing for cinematic camera transitions
-  const t = localT * localT * (3 - 2 * localT);
-
-  const a = waypoints[index];
-  const b = waypoints[index + 1];
-
-  return {
-    position: [
-      a.position[0] + (b.position[0] - a.position[0]) * t,
-      a.position[1] + (b.position[1] - a.position[1]) * t,
-      a.position[2] + (b.position[2] - a.position[2]) * t,
-    ],
-    target: [
-      a.target[0] + (b.target[0] - a.target[0]) * t,
-      a.target[1] + (b.target[1] - a.target[1]) * t,
-      a.target[2] + (b.target[2] - a.target[2]) * t,
-    ],
-  };
+  return result;
 }
 
 /**
- * Distributes `count` nodes evenly on a 3D sphere using a Fibonacci lattice
- * so skills never cluster or overlap awkwardly.
+ * Filters project list by category tab.
  */
-export function computeFibonacciSpherePoints(
-  count: number,
-  radius: number
-): Array<[number, number, number]> {
-  if (count <= 0) return [];
-  if (count === 1) return [[0, radius, 0]];
+export function filterProjectsByCategory(
+  projects: ProjectItem[],
+  category: string
+): ProjectItem[] {
+  if (category === 'All') return projects;
+  return projects.filter((project) => project.category === category);
+}
 
-  const points: Array<[number, number, number]> = [];
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (i / (count - 1)) * 2;
-    const radialSlice = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = goldenAngle * i;
-    const x = Math.cos(theta) * radialSlice;
-    const z = Math.sin(theta) * radialSlice;
-
-    points.push([
-      Number((x * radius).toFixed(4)),
-      Number((y * radius).toFixed(4)),
-      Number((z * radius).toFixed(4)),
-    ]);
-  }
-
-  return points;
+/**
+ * Filters chronological work & education timeline entries by category.
+ */
+export function filterTimelineByType(
+  items: ExperienceItem[],
+  category: string
+): ExperienceItem[] {
+  if (category === 'All') return items;
+  return items.filter((item) => item.category === category);
 }
 
 export interface ContactFormInput {
@@ -140,7 +185,7 @@ export interface ContactValidationResult {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Validates the contact form strictly without substituting fallback values.
+ * Validates contact form fields strictly.
  */
 export function validateContactForm(
   input: ContactFormInput
@@ -167,47 +212,146 @@ export function validateContactForm(
 }
 
 /**
- * Filters project list by category tab.
+ * Calculates 3D shard/particle/star budgets based on device form factor & reduced motion.
  */
-export function filterProjectsByCategory(
-  projects: ProjectItem[],
-  category: string
-): ProjectItem[] {
-  if (category === 'All') return projects;
-  return projects.filter((project) => project.category === category);
-}
-
-/**
- * Filters chronological work & education timeline entries by category.
- */
-export function filterTimelineByType(
-  items: ExperienceItem[],
-  category: string
-): ExperienceItem[] {
-  if (category === 'All') return items;
-  return items.filter((item) => item.category === category);
-}
-
-/**
- * Calculates particle and star budgets based on device form factor,
- * reduced motion preference, and GPU capability.
- */
-export function getParticleBudget(options: {
+export function getSceneBudget(options: {
   isMobile: boolean;
   prefersReducedMotion: boolean;
+  desktopShards: number;
+  mobileShards: number;
   desktopParticles: number;
   mobileParticles: number;
   desktopStars: number;
   mobileStars: number;
-}): { particles: number; stars: number } {
+}): { shards: number; particles: number; stars: number } {
   const factor = options.prefersReducedMotion ? 0.5 : 1;
+  const baseShards = options.isMobile ? options.mobileShards : options.desktopShards;
   const baseParticles = options.isMobile
     ? options.mobileParticles
     : options.desktopParticles;
   const baseStars = options.isMobile ? options.mobileStars : options.desktopStars;
 
   return {
+    shards: Math.max(8, Math.round(baseShards * factor)),
     particles: Math.max(40, Math.round(baseParticles * factor)),
     stars: Math.max(80, Math.round(baseStars * factor)),
   };
+}
+
+export interface SectionParticleState {
+  primaryColor: string;
+  secondaryColor: string;
+  intensity: number;
+  streamOpacity: number;
+  ambientOpacity: number;
+  streamSize: number;
+  ambientSize: number;
+  swirlSpeed: number;
+  parallaxY: number;
+}
+
+const SECTION_INTENSITY_CURVE = [0.72, 0.62, 0.86, 0.94, 0.8, 1.0];
+
+/**
+ * Computes scroll-reactive particle tint, intensity, opacity, size, swirl speed,
+ * and vertical parallax offset based on active section and scroll progress/velocity.
+ */
+export function computeSectionParticleState(options: {
+  activeIndex: number;
+  scrollProgress: number;
+  scrollVelocity: number;
+  sections: Array<{ lightColor: string; rimColor: string }>;
+  themePrimary?: string;
+  themeSecondary?: string;
+}): SectionParticleState {
+  const clampedProgress = Math.min(1, Math.max(0, options.scrollProgress));
+  const clampedVelocity = Math.min(1, Math.max(0, options.scrollVelocity));
+  const sectionCount = Math.max(1, options.sections.length);
+  const safeIndex = Math.min(sectionCount - 1, Math.max(0, Math.floor(options.activeIndex)));
+  const activeSection = options.sections[safeIndex] ?? {
+    lightColor: '#22D3EE',
+    rimColor: '#8B5CF6',
+  };
+
+  const baseIntensity =
+    SECTION_INTENSITY_CURVE[safeIndex % SECTION_INTENSITY_CURVE.length] ?? 0.8;
+  // Subtle boost when user actively scrolls through the corridor
+  const intensity = Math.min(1.18, baseIntensity + clampedVelocity * 0.22);
+
+  // Blend cleanly with non-default theme overrides while preserving per-section identity
+  const primaryColor = options.themePrimary ?? activeSection.lightColor;
+  const secondaryColor = options.themeSecondary ?? activeSection.rimColor;
+
+  const streamOpacity = Math.min(0.95, 0.42 + intensity * 0.4);
+  const ambientOpacity = Math.min(0.75, 0.22 + intensity * 0.34);
+  const streamSize = 0.115 + intensity * 0.042;
+  const ambientSize = 0.2 + intensity * 0.085;
+  const swirlSpeed = 0.024 + intensity * 0.022 + clampedVelocity * 0.14;
+  // Subtle upward counter-drift so particles feel suspended in depth as camera descends
+  const parallaxY = clampedProgress * 3.8;
+
+  return {
+    primaryColor,
+    secondaryColor,
+    intensity,
+    streamOpacity,
+    ambientOpacity,
+    streamSize,
+    ambientSize,
+    swirlSpeed,
+    parallaxY,
+  };
+}
+
+/**
+ * Generates an authentic plain-text Resume document from real portfolio config data
+ * so the "Download Resume" CTA always delivers an accurate, up-to-date résumé file.
+ */
+export function buildResumePlainText(config: {
+  profile: {
+    name: string;
+    role: string;
+    location: string;
+    email: string;
+    phone: string;
+    github: string;
+    linkedin: string;
+    motto: string;
+    aboutLead: string;
+    aboutBody: string;
+  };
+  skills: SkillItem[];
+  projects: ProjectItem[];
+  experience: ExperienceItem[];
+}): string {
+  const lines: string[] = [
+    `${config.profile.name}`,
+    `${config.profile.role} | ${config.profile.location}`,
+    `Motto: ${config.profile.motto}`,
+    `Email: ${config.profile.email} | Phone/WhatsApp: ${config.profile.phone}`,
+    `GitHub: ${config.profile.github}`,
+    `LinkedIn: ${config.profile.linkedin}`,
+    '',
+    'PROFILE',
+    config.profile.aboutLead,
+    config.profile.aboutBody,
+    '',
+    'EDUCATION & EXPERIENCE',
+    ...config.experience.map(
+      (e) =>
+        `- ${e.role} — ${e.company} (${e.years}, ${e.location})\n  ${e.description}`
+    ),
+    '',
+    'TECHNICAL SKILLS',
+    config.skills.map((s) => `${s.name} (${s.proficiency}%)`).join(' | '),
+    '',
+    'SELECTED GITHUB PROJECTS',
+    ...config.projects.map(
+      (p) =>
+        `- ${p.title} [${p.techStack.join(', ')}]\n  ${p.description}\n  Repo: ${p.githubUrl}${
+          p.liveDemoUrl ? ` | Live: ${p.liveDemoUrl}` : ''
+        }`
+    ),
+  ];
+  return lines.join('\n');
 }

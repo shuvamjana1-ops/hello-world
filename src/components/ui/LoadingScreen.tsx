@@ -1,78 +1,90 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { portfolioConfig } from '../../config/portfolio.config';
 
 interface LoadingScreenProps {
   onComplete: () => void;
-  prefersReducedMotion: boolean;
+  reducedMotion: boolean;
 }
 
+/**
+ * Minimal, sound-free midnight loading progress overlay.
+ * Skips immediately if ?autostart=1 is present or reduced motion is preferred.
+ */
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   onComplete,
-  prefersReducedMotion,
+  reducedMotion,
 }) => {
-  const [progress, setProgress] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const skipImmediate =
+    typeof window !== 'undefined' &&
+    (new URLSearchParams(window.location.search).get('autostart') === '1' ||
+      reducedMotion);
+
+  const [progress, setProgress] = useState(skipImmediate ? 100 : 0);
+  const [visible, setVisible] = useState(!skipImmediate);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') === '1' || prefersReducedMotion) {
-      setProgress(100);
-      setVisible(false);
+    if (skipImmediate) {
       onComplete();
       return;
     }
 
-    let current = 0;
-    const interval = window.setInterval(() => {
-      current = Math.min(100, current + 20);
-      setProgress(current);
-      if (current >= 100) {
-        window.clearInterval(interval);
+    let frame = 0;
+    const start = performance.now();
+    const duration = 850;
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setProgress(Math.round(eased * 100));
+
+      if (t < 1) {
+        frame = window.requestAnimationFrame(step);
+      } else {
         window.setTimeout(() => {
           setVisible(false);
           onComplete();
-        }, 160);
+        }, 140);
       }
-    }, 95);
-
-    return () => {
-      window.clearInterval(interval);
     };
-  }, [onComplete, prefersReducedMotion]);
+
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [skipImmediate, onComplete]);
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key="loader"
+          data-testid="loading-screen"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.35 }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040714] px-6"
-          role="status"
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#05070F] px-6"
+          aria-live="polite"
           aria-label="Loading portfolio"
         >
-          <div className="w-full max-w-sm space-y-5">
+          <div className="w-full max-w-xs space-y-5">
             <div className="flex items-baseline justify-between">
-              <span className="font-display text-sm font-semibold tracking-[0.2em] text-cyan-300">
-                {portfolioConfig.profile.name}
+              <span className="font-display text-xs tracking-[0.28em] text-slate-200 uppercase">
+                {portfolioConfig.profile.brandMark}
               </span>
-              <span className="font-mono-tabular text-xs text-slate-400">
-                {progress}%
+              <span className="font-mono-tabular text-xs text-cyan-300">
+                {String(progress).padStart(3, '0')}%
               </span>
             </div>
 
-            <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800/90">
+            <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-fuchsia-500 transition-[width] duration-100"
+                className="h-full rounded-full bg-gradient-to-r from-[#22D3EE] via-[#3B82F6] to-[#8B5CF6] transition-[width] duration-75"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            <p className="text-xs text-slate-400 tracking-wide">
-              {portfolioConfig.profile.tagline}
-            </p>
+            <div className="flex items-center justify-between text-[11px] font-mono-tabular tracking-wider text-slate-400">
+              <span>INITIALIZING SCENE</span>
+              <span>WEBGL · 3D</span>
+            </div>
           </div>
         </motion.div>
       )}

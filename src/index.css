@@ -1,30 +1,47 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   THEME & ARCHITECTURAL SURFACE TOKENS
-   Edit the CSS custom properties below to adjust the portfolio color palette.
+   CORPORATE-FUTURISTIC GLASSMORPHISM & MIDNIGHT THEME TOKENS
+   Customize brand colors and glass opacity below.
    ============================================================================ */
 :root {
-  --bg-deep: #050814;
-  --bg-surface: #0b1124;
+  --bg-midnight: #05070f;
+  --bg-elevated: #0a0f1f;
   --accent-cyan: #22d3ee;
-  --accent-purple: #818cf8;
-  --accent-magenta: #f472b6;
-  --hud-border: rgba(148, 163, 184, 0.2);
-  --font-display: 'Orbitron', sans-serif;
+  --accent-violet: #8b5cf6;
+  --accent-blue: #3b82f6;
+  --font-display: 'Sora', 'Space Grotesk', sans-serif;
+  --font-heading: 'Space Grotesk', 'Sora', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
+html[data-theme-preset="amber"] {
+  --accent-cyan: #f59e0b;
+  --accent-violet: #a855f7;
+  --accent-blue: #ea580c;
+}
+
+html[data-theme-preset="emerald"] {
+  --accent-cyan: #10b981;
+  --accent-violet: #06b6d4;
+  --accent-blue: #059669;
+}
+
+html[data-theme-preset="aurora"] {
+  --accent-cyan: #60a5fa;
+  --accent-violet: #f43f5e;
+  --accent-blue: #6366f1;
+}
+
 html {
-  scroll-behavior: smooth;
-  background-color: var(--bg-deep);
+  background-color: var(--bg-midnight);
   color-scheme: dark;
 }
 
 body {
   font-family: var(--font-body);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-midnight);
   color: #f1f5f9;
   overflow-x: hidden;
 }
@@ -33,109 +50,132 @@ body {
   font-family: var(--font-display);
 }
 
+.font-heading {
+  font-family: var(--font-heading);
+}
+
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Architectural Grid Overlay */
+/* Fine Architectural HUD Grid */
 .hud-grid-overlay {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
-/* Very Subtle Texture */
-.hud-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.01) 0px,
-    rgba(255, 255, 255, 0.01) 1px,
-    transparent 1px,
-    transparent 5px
+/* Premium Glassmorphism Panel:
+   - Translucent white 7% over deep midnight tint for WCAG AA readability
+   - 24px backdrop-blur on hardware GPU (disabled under software WebGL / Lite Mode)
+   - 1px gradient hairline border + soft inner luminance + subtle grain */
+.glass-panel {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(12, 18, 36, 0.72) 48%,
+    rgba(6, 10, 22, 0.84) 100%
   );
-}
-
-/* Refined Dark Studio Glass Surface (avoids costly backdrop-blur on Software WebGL) */
-.hud-glass {
-  background: linear-gradient(145deg, rgba(12, 18, 38, 0.8), rgba(7, 11, 24, 0.9));
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid transparent;
+  background-clip: padding-box;
   box-shadow:
-    0 14px 40px -14px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+    0 24px 60px -20px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 28px -12px rgba(34, 211, 238, 0.12);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
 }
 
-html[data-software-gl="true"] .hud-glass {
-  background: linear-gradient(145deg, rgba(12, 18, 38, 0.93), rgba(7, 11, 24, 0.96));
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.36),
+    rgba(255, 255, 255, 0.09) 45%,
+    rgba(139, 92, 246, 0.34)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Subtle procedural SVG noise overlay inside glass surfaces */
+.glass-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Lighter blur on mobile & zero backdrop-blur on Software WebGL / Lite Mode */
+@media (max-width: 767px) {
+  .glass-panel {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+html[data-software-gl="true"] .glass-panel,
+html[data-lite-mode="true"] .glass-panel {
+  background: linear-gradient(
+    135deg,
+    rgba(17, 24, 48, 0.92),
+    rgba(9, 13, 28, 0.96)
+  );
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-/* Precision Architectural Corner Ticks */
+/* Precision HUD Corner Brackets (used sparingly) */
 .hud-brackets {
   position: relative;
 }
-.hud-brackets::before,
 .hud-brackets::after {
   content: '';
   position: absolute;
-  width: 12px;
-  height: 12px;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  border-color: rgba(148, 163, 184, 0.45);
-  transition: border-color 0.2s ease;
-}
-.hud-brackets:hover::before,
-.hud-brackets:hover::after {
-  border-color: rgba(34, 211, 238, 0.75);
-}
-.hud-brackets::before {
-  top: -1px;
-  left: -1px;
-  border-top-width: 1.5px;
-  border-left-width: 1.5px;
-}
-.hud-brackets::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom-width: 1.5px;
-  border-right-width: 1.5px;
+  background:
+    linear-gradient(to right, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.65) 12px, transparent 12px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, rgba(139, 92, 246, 0.65) 12px, transparent 12px) 100% 100% / 1.5px 100% no-repeat;
 }
 
-/* Tactile CTA Sheen Sweep (compositor-only transform & opacity) */
+/* Compositor-only magnetic button sheen */
 .cta-sheen-beam {
   background: linear-gradient(
     105deg,
-    transparent 28%,
+    transparent 26%,
     rgba(255, 255, 255, 0.34) 48%,
-    transparent 68%
+    transparent 70%
   );
-  transform: translate3d(-120%, 0, 0);
+  transform: translate3d(-130%, 0, 0);
   opacity: 0;
   transition:
     transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 220ms ease;
+    opacity 200ms ease;
 }
-
 .cta-sheen:hover .cta-sheen-beam {
-  transform: translate3d(120%, 0, 0);
+  transform: translate3d(130%, 0, 0);
   opacity: 1;
 }
 
-/* Accessible focus outlines */
+/* Accessible focus rings */
 :focus-visible {
   outline: 2px solid #22d3ee;
   outline-offset: 2px;
 }
 
-/* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
