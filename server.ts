@@ -9,6 +9,10 @@ import {
   resolveChatModel,
   sanitizeChatHistory,
 } from './src/utils/geminiChatHelpers.ts';
+import {
+  classifySafeApiError,
+  createSlidingWindowRateLimiter,
+} from './src/utils/serverSecurity.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +22,11 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 
 const PORTFOLIO_SYSTEM_INSTRUCTION =
   buildPortfolioSystemInstruction(portfolioConfig);
+
+const checkChatRateLimit = createSlidingWindowRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
 
 function createGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -32,49 +41,45 @@ function createGeminiClient(): GoogleGenAI | null {
   });
 }
 
-function classifyGeminiError(err: unknown): { status: number; message: string } {
-  const raw = err instanceof Error ? err.message : String(err);
-  if (/API_KEY_INVALID|PERMISSION_DENIED|403|401/i.test(raw)) {
-    return {
-      status: 403,
-      message:
-        'Gemini API authorization failed. Please verify GEMINI_API_KEY in Settings > Secrets.',
-    };
-  }
-  if (/RESOURCE_EXHAUSTED|429/i.test(raw)) {
-    return {
-      status: 429,
-      message:
-        'Rate limit reached for the current Gemini API quota. Please wait a moment and try again.',
-    };
-  }
-  if (/NOT_FOUND|404/i.test(raw)) {
-    return {
-      status: 404,
-      message: 'Requested Gemini model is unavailable right now.',
-    };
-  }
-  return {
-    status: 500,
-    message: raw || 'Unable to complete Gemini request.',
-  };
-}
-
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '4mb' }));
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), geolocation=(), payment=()'
+    );
+    next();
+  });
+
+  app.use(express.json({ limit: '64kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({
-      ok: true,
-      hasGeminiKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
-      models: ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'],
-    });
+    res.json({ ok: true });
   });
 
   app.post('/api/gemini/chat', async (req, res) => {
     try {
-      const body = (req.body ?? {}) as {
+      const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+      const limit = checkChatRateLimit(clientIp);
+      if (!limit.allowed) {
+        res.setHeader('Retry-After', String(limit.retryAfterSec));
+        res.status(429).json({
+          error: 'Too many requests right now. Please wait a moment and try again.',
+        });
+        return;
+      }
+
+      if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+        res.status(400).json({ error: 'Invalid request body.' });
+        return;
+      }
+
+      const body = req.body as {
         message?: unknown;
         history?: unknown;
         mode?: unknown;
@@ -98,7 +103,7 @@ async function startServer() {
       if (!ai) {
         res.status(503).json({
           error:
-            'Gemini API key is not configured. Check Settings > Secrets to attach GEMINI_API_KEY.',
+            'The Q&A service is not configured right now. Please try again later.',
         });
         return;
       }
@@ -124,14 +129,14 @@ async function startServer() {
 
       if (!reply) {
         res.status(502).json({
-          error: 'Gemini returned an empty reply. Please try rephrasing.',
+          error: 'No reply was generated. Please try rephrasing your question.',
         });
         return;
       }
 
       res.json({ reply, model, mode });
     } catch (err) {
-      const { status, message } = classifyGeminiError(err);
+      const { status, message } = classifySafeApiError(err);
       res.status(status).json({ error: message });
     }
   });

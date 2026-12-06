@@ -47,6 +47,7 @@ import { InteractiveTerminalModal } from './components/ui/InteractiveTerminalMod
 import { LoadingScreen } from './components/ui/LoadingScreen';
 import { Navbar } from './components/ui/Navbar';
 import { SceneDock } from './components/ui/SceneDock';
+import { SectionReveal } from './components/ui/SectionReveal';
 import { TechLabModal } from './components/ui/TechLabModal';
 import { VerticalProgressHUD } from './components/ui/VerticalProgressHUD';
 import { HeroSection } from './components/sections/HeroSection';
@@ -1087,43 +1088,79 @@ export function App() {
         </div>
       )}
 
-      {/* Main Cinematic Scroll Journey */}
+      {/* Main Scroll Journey with IntersectionObserver Section Entrances */}
       <main ref={mainRef} className="relative z-10">
-        <HeroSection
-          onNavigate={handleNavigate}
+        <SectionReveal
+          sectionId="hero"
           reducedMotion={reducedMotion}
-          crystalOrbitRef={crystalOrbitRef}
-          explodedCrystal={explodedCrystal}
-          warpMode={warpMode}
-          xrayMode={xrayMode}
-          zeroGravity={zeroGravity}
-          crystalForm={crystalForm}
-          onPulseCore={handlePulseCore}
-          onToggleExplode={handleToggleExplode}
-          onToggleWarp={handleToggleWarp}
-          onToggleXray={handleToggleXray}
-          onToggleZeroGravity={handleToggleZeroGravity}
-          onCycleCrystalForm={() => handleMorphCrystal()}
-          onOpenTechLab={() => handleOpenTechLab('rover')}
-        />
-        <AboutSection
+          offsetPx={16}
+        >
+          <HeroSection
+            onNavigate={handleNavigate}
+            reducedMotion={reducedMotion}
+            crystalOrbitRef={crystalOrbitRef}
+            explodedCrystal={explodedCrystal}
+            warpMode={warpMode}
+            xrayMode={xrayMode}
+            zeroGravity={zeroGravity}
+            crystalForm={crystalForm}
+            onPulseCore={handlePulseCore}
+            onToggleExplode={handleToggleExplode}
+            onToggleWarp={handleToggleWarp}
+            onToggleXray={handleToggleXray}
+            onToggleZeroGravity={handleToggleZeroGravity}
+            onCycleCrystalForm={() => handleMorphCrystal()}
+            onOpenTechLab={() => handleOpenTechLab('rover')}
+          />
+        </SectionReveal>
+        <SectionReveal
+          sectionId="about"
           reducedMotion={reducedMotion}
-          onOpenHoloId={handleOpenHoloId}
-        />
-        <SkillsSection
+          offsetPx={24}
+        >
+          <AboutSection
+            reducedMotion={reducedMotion}
+            onOpenHoloId={handleOpenHoloId}
+          />
+        </SectionReveal>
+        <SectionReveal
+          sectionId="skills"
           reducedMotion={reducedMotion}
-          onOpenProject={handleOpenProjectFromLauncher}
-        />
-        <ProjectsSection
+          offsetPx={24}
+        >
+          <SkillsSection
+            reducedMotion={reducedMotion}
+            onOpenProject={handleOpenProjectFromLauncher}
+          />
+        </SectionReveal>
+        <SectionReveal
+          sectionId="projects"
           reducedMotion={reducedMotion}
-          externalProjectId={externalProjectId}
-          onClearExternalProject={() => setExternalProjectId(null)}
-          onAskAiAboutProject={handleAskAiAboutProject}
-          onOpenTechLab={handleOpenTechLab}
-          onCompareOpened={() => recordAction('compare')}
-        />
-        <ExperienceSection reducedMotion={reducedMotion} />
-        <ContactSection reducedMotion={reducedMotion} />
+          offsetPx={24}
+        >
+          <ProjectsSection
+            reducedMotion={reducedMotion}
+            externalProjectId={externalProjectId}
+            onClearExternalProject={() => setExternalProjectId(null)}
+            onAskAiAboutProject={handleAskAiAboutProject}
+            onOpenTechLab={handleOpenTechLab}
+            onCompareOpened={() => recordAction('compare')}
+          />
+        </SectionReveal>
+        <SectionReveal
+          sectionId="experience"
+          reducedMotion={reducedMotion}
+          offsetPx={24}
+        >
+          <ExperienceSection reducedMotion={reducedMotion} />
+        </SectionReveal>
+        <SectionReveal
+          sectionId="contact"
+          reducedMotion={reducedMotion}
+          offsetPx={24}
+        >
+          <ContactSection reducedMotion={reducedMotion} />
+        </SectionReveal>
       </main>
 
       <Footer />
